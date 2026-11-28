@@ -119,7 +119,7 @@ export async function enregistrerResultat(
   const user = await getSessionUser();
   if (!user) redirect("/login");
   if (!estLaborantin(user) && !estSoignant(user)) {
-    return { error: "Action réservée au laboratoire." };
+    return { error: "Action réservée au laboratoire ou au personnel soignant." };
   }
 
   const parsed = resultatSchema.safeParse({

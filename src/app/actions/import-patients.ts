@@ -19,6 +19,7 @@ export type ResultatImport = {
   crees: number;
   ignores: RejetImport[]; // déjà présents
   rejets: RejetImport[]; // invalides ou en double
+  accesIgnores?: string[]; // dossier créé mais accès portail non créé (email pris)
   erreur?: string;
 };
 
@@ -101,6 +102,7 @@ export async function importerPatients(
   const annee = new Date().getFullYear();
   let compteur = await prisma.dossierMedical.count();
   let crees = 0;
+  const accesIgnores: string[] = [];
 
   for (const { data } of aCreer) {
     compteur++;
@@ -127,13 +129,14 @@ export async function importerPatients(
       });
       crees++;
       // Accès portail automatique pour un étudiant avec email institutionnel.
-      await provisionnerCompteEtudiant({
+      const acces = await provisionnerCompteEtudiant({
         id: p.id,
         nom: data.nom,
         prenom: data.prenom,
         email: data.email,
         type: data.type,
       });
+      if (acces === "email_pris") accesIgnores.push(data.matricule);
     } catch {
       compteur--; // le numéro n'a pas été consommé
       rejets.push({
@@ -154,5 +157,5 @@ export async function importerPatients(
     revalidatePath("/patients");
   }
 
-  return { crees, ignores, rejets };
+  return { crees, ignores, rejets, accesIgnores };
 }

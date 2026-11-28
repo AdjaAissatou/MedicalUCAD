@@ -84,6 +84,24 @@ export async function creerPatient(
     };
   }
 
+  // Email institutionnel déjà pris par un compte : on bloque pour éviter de
+  // créer un étudiant sans accès au portail (silencieusement).
+  if (d.type === "ETUDIANT" && d.email) {
+    const emailPris = await prisma.user.findUnique({
+      where: { email: d.email.trim().toLowerCase() },
+      select: { id: true },
+    });
+    if (emailPris) {
+      return {
+        fieldErrors: {
+          email: [
+            "Cet email est déjà associé à un compte. Vérifiez l'email institutionnel de l'étudiant.",
+          ],
+        },
+      };
+    }
+  }
+
   let patientId: string;
   try {
     const numeroDossier = await genererNumeroDossier();

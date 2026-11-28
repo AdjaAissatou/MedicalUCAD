@@ -258,6 +258,15 @@ export function ImportPatientsForm() {
                     </ul>
                   </div>
                 )}
+                {resultat.accesIgnores && resultat.accesIgnores.length > 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    <span className="font-medium text-foreground">
+                      {resultat.accesIgnores.length} accès portail non créé(s)
+                    </span>{" "}
+                    — email institutionnel déjà utilisé :{" "}
+                    {resultat.accesIgnores.join(", ")}
+                  </p>
+                )}
                 {resultat.crees > 0 && (
                   <Link
                     href="/patients"

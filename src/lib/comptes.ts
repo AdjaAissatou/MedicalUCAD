@@ -4,15 +4,21 @@ import { prisma } from "./prisma";
 /** Mot de passe provisoire attribué aux comptes étudiants créés automatiquement. */
 export const MOT_DE_PASSE_PROVISOIRE = "passer123";
 
+/** Résultat du provisionnement automatique d'un compte étudiant. */
+export type ResultatProvision =
+  | "cree" // compte portail créé
+  | "non_etudiant" // patient non étudiant : aucun compte attendu
+  | "sans_email" // pas d'email : impossible de créer un accès
+  | "compte_existant" // le patient a déjà un accès
+  | "email_pris"; // email déjà utilisé par un autre compte (conflit à signaler)
+
 /**
  * Crée automatiquement le compte portail d'un étudiant (rôle ETUDIANT) avec un
  * mot de passe provisoire, à partir de son email institutionnel.
  *
- * Sans effet si le patient n'est pas un étudiant, n'a pas d'email, ou si un
- * compte existe déjà (pour ce patient ou pour cet email). Best-effort :
- * n'interrompt jamais l'enregistrement du dossier.
- *
- * @returns true si un compte a été créé.
+ * Renvoie l'issue précise pour que l'appelant puisse signaler un conflit
+ * d'email (« email_pris ») plutôt que de l'ignorer silencieusement.
+ * Best-effort : n'interrompt jamais l'enregistrement du dossier.
  */
 export async function provisionnerCompteEtudiant(patient: {
   id: string;
@@ -20,20 +26,23 @@ export async function provisionnerCompteEtudiant(patient: {
   prenom: string;
   email: string | null;
   type: string;
-}): Promise<boolean> {
+}): Promise<ResultatProvision> {
   try {
-    if (patient.type !== "ETUDIANT") return false;
+    if (patient.type !== "ETUDIANT") return "non_etudiant";
     const email = (patient.email ?? "").trim().toLowerCase();
-    if (!email) return false;
+    if (!email) return "sans_email";
 
-    const [dejaCompte, emailPris] = await Promise.all([
-      prisma.user.findUnique({
-        where: { patientId: patient.id },
-        select: { id: true },
-      }),
-      prisma.user.findUnique({ where: { email }, select: { id: true } }),
-    ]);
-    if (dejaCompte || emailPris) return false;
+    const dejaCompte = await prisma.user.findUnique({
+      where: { patientId: patient.id },
+      select: { id: true },
+    });
+    if (dejaCompte) return "compte_existant";
+
+    const emailPris = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    if (emailPris) return "email_pris";
 
     await prisma.user.create({
       data: {
@@ -46,9 +55,9 @@ export async function provisionnerCompteEtudiant(patient: {
         motDePasseProvisoire: true,
       },
     });
-    return true;
+    return "cree";
   } catch {
-    // Jamais bloquant pour l'enregistrement du dossier.
-    return false;
+    // Conflit probable (course sur l'email unique) : accès non créé.
+    return "email_pris";
   }
 }

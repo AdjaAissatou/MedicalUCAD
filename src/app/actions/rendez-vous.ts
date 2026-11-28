@@ -56,6 +56,9 @@ export async function creerRendezVous(
   if (Number.isNaN(dateHeure.getTime())) {
     return { fieldErrors: { date: ["Date ou heure invalide."] } };
   }
+  if (dateHeure.getTime() < Date.now()) {
+    return { fieldErrors: { date: ["Choisissez une date à venir."] } };
+  }
 
   if (!(await estPraticienValide(d.medecinId, { medecinSeulement: true }))) {
     return { fieldErrors: { medecinId: ["Médecin invalide."] } };
