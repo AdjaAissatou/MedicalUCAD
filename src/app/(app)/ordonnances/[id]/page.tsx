@@ -5,9 +5,9 @@ import { getSessionUser } from "@/lib/session";
 import { gerePharmacie, peutPrescrire } from "@/lib/authz";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { UcadLogoMark } from "@/components/brand/ucad-logo";
-import { formatDate, formatDateHeure, age } from "@/lib/utils";
+import { formatDate, formatDateHeure, age, cn } from "@/lib/utils";
 import {
   STATUT_ORDONNANCE_LABELS,
   STATUT_ORDONNANCE_VARIANTS,
@@ -17,7 +17,7 @@ import {
   annulerOrdonnance,
 } from "@/app/actions/ordonnances";
 import { PrintButton } from "../print-button";
-import { ArrowLeft, PackageCheck, Ban, Check } from "lucide-react";
+import { ArrowLeft, PackageCheck, Ban, Check, Download } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +75,13 @@ export default async function OrdonnanceDetail({
               </Button>
             </form>
           )}
+          <a
+            href={`/ordonnances/${ordo.id}/pdf`}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            <Download className="h-4 w-4" />
+            PDF
+          </a>
           <PrintButton />
         </div>
       </div>

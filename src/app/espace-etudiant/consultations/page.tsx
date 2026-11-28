@@ -17,6 +17,7 @@ import {
   ArrowRight,
   FlaskConical,
   ScrollText,
+  Download,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -228,6 +229,12 @@ export default async function MonSuivi() {
                         </li>
                       ))}
                     </ul>
+                    <a
+                      href={`/ordonnances/${o.id}/pdf`}
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Télécharger (PDF)
+                    </a>
                   </CardContent>
                 </Card>
               </Reveal>

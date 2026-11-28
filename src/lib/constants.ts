@@ -187,6 +187,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "patient.delete": "Dossier supprimé",
   "patient.import": "Dossiers importés",
   "dossier.view": "Dossier consulté",
+  "dossier.export": "Dossier exporté (PDF)",
   "antecedent.add": "Antécédent ajouté",
   "antecedent.delete": "Antécédent retiré",
   "allergie.add": "Allergie ajoutée",

@@ -3,10 +3,11 @@ import { getSessionUser } from "@/lib/session";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/reveal";
-import { age, formatDate } from "@/lib/utils";
+import { age, formatDate, cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
 import { TYPE_PATIENT_LABELS } from "@/lib/constants";
 import { ConstantesEvolution } from "@/components/patients/constantes-evolution";
-import { Droplet, TriangleAlert, FileHeart } from "lucide-react";
+import { Droplet, TriangleAlert, FileHeart, Download } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -45,17 +46,28 @@ export default async function MonDossier() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <FileHeart className="h-6 w-6 text-primary" />
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Mon dossier médical
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Consultation en lecture seule. Contactez le service pour toute
-            correction.
-          </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <FileHeart className="h-6 w-6 text-primary" />
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              Mon dossier médical
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Consultation en lecture seule. Contactez le service pour toute
+              correction.
+            </p>
+          </div>
         </div>
+        {patient && (
+          <a
+            href={`/patients/${patient.id}/dossier-pdf`}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            <Download className="h-4 w-4" />
+            Télécharger (PDF)
+          </a>
+        )}
       </div>
 
       {/* Identité */}

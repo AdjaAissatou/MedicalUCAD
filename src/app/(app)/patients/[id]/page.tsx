@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/session";
 import { journaliser } from "@/lib/audit";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { EmptyState } from "@/components/empty-state";
@@ -17,7 +17,7 @@ import {
   gereDossiers,
   peutPrescrire,
 } from "@/lib/authz";
-import { initiales, age, formatDateHeure } from "@/lib/utils";
+import { initiales, age, formatDateHeure, cn } from "@/lib/utils";
 import {
   TYPE_PATIENT_LABELS,
   STATUT_RDV_LABELS,
@@ -40,6 +40,7 @@ import {
   FlaskConical,
   ScrollText,
   History,
+  Download,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -317,6 +318,13 @@ export default async function PatientDetail({
                 </Button>
               </Link>
             )}
+            <a
+              href={`/patients/${patient.id}/dossier-pdf`}
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            >
+              <Download className="h-4 w-4" />
+              PDF
+            </a>
           </div>
         </CardContent>
       </Card>
