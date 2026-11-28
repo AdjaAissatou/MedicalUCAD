@@ -212,7 +212,7 @@ export function PatientForm({
             />
           </div>
           <div>
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">Email institutionnel</Label>
             <Input
               id="email"
               name="email"
@@ -220,10 +220,15 @@ export function PatientForm({
               inputMode="email"
               autoComplete="email"
               defaultValue={initial.email ?? ""}
+              placeholder="prenom.nom@ucad.edu.sn"
               className="mt-1.5"
               {...errorProps("email", fe.email)}
             />
             <FieldError id="email-error" errors={fe.email} />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Pour un étudiant, un accès au portail est créé automatiquement
+              (mot de passe provisoire à changer à la 1re connexion).
+            </p>
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="adresse">Adresse</Label>
