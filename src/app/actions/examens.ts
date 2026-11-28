@@ -6,9 +6,10 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/session";
 import { estSoignant, estLaborantin } from "@/lib/authz";
+import { estPraticienValide } from "@/lib/validation";
 import { journaliser } from "@/lib/audit";
 import { notifierPatient } from "@/lib/notifications";
-import { STATUTS_EXAMEN } from "@/lib/constants";
+import { STATUTS_EXAMEN, TRANSITIONS_EXAMEN } from "@/lib/constants";
 
 export type ExamenFormState = {
   error?: string;
@@ -46,6 +47,9 @@ export async function creerDemandeExamen(
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
   const d = parsed.data;
+  if (!(await estPraticienValide(d.medecinId))) {
+    return { fieldErrors: { medecinId: ["Praticien invalide."] } };
+  }
 
   let patientId = d.patientId;
   try {
@@ -85,6 +89,16 @@ export async function changerStatutExamen(id: string, statut: string) {
   if (!STATUTS_EXAMEN.includes(statut as (typeof STATUTS_EXAMEN)[number])) {
     throw new Error("Statut invalide.");
   }
+  const demande = await prisma.demandeExamen.findUnique({
+    where: { id },
+    select: { statut: true },
+  });
+  if (!demande) throw new Error("Examen introuvable.");
+  if (statut === demande.statut) return;
+  const autorisees = TRANSITIONS_EXAMEN[demande.statut] ?? [];
+  if (!autorisees.includes(statut)) {
+    throw new Error("Changement de statut non autorisé.");
+  }
   await prisma.demandeExamen.update({ where: { id }, data: { statut } });
   await journaliser({ user, action: "examen.statut", cible: `examen#${id}`, details: statut });
   revalidatePath("/examens");
@@ -123,9 +137,15 @@ export async function enregistrerResultat(
   try {
     const demande = await prisma.demandeExamen.findUnique({
       where: { id: d.demandeId },
-      select: { patientId: true, type: true },
+      select: { patientId: true, type: true, statut: true },
     });
-    patientId = demande?.patientId ?? "";
+    if (!demande) return { error: "Examen introuvable." };
+    if (demande.statut === "ANNULE") {
+      return {
+        error: "Cet examen est annulé : impossible d'enregistrer un résultat.",
+      };
+    }
+    patientId = demande.patientId;
     await prisma.resultatExamen.upsert({
       where: { demandeId: d.demandeId },
       create: {

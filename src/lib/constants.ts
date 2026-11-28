@@ -179,3 +179,20 @@ export const STATUT_ORDONNANCE_VARIANTS: Record<string, BadgeProps["variant"]> =
   PARTIELLE: "info",
   ANNULEE: "neutral",
 };
+
+// Machine à états des examens : « Terminé » est final ; un examen annulé peut
+// être relancé (→ Demandé).
+export const TRANSITIONS_EXAMEN: Record<string, readonly string[]> = {
+  DEMANDE: ["EN_COURS", "TERMINE", "ANNULE"],
+  EN_COURS: ["TERMINE", "ANNULE"],
+  TERMINE: [],
+  ANNULE: ["DEMANDE"],
+};
+
+// Machine à états des orientations : « Réalisée » est final ; une orientation
+// annulée peut être réactivée (→ En attente).
+export const TRANSITIONS_ORIENTATION: Record<string, readonly string[]> = {
+  EN_ATTENTE: ["REALISEE", "ANNULEE"],
+  REALISEE: [],
+  ANNULEE: ["EN_ATTENTE"],
+};

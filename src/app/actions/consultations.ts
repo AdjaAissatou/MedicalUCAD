@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/session";
 import { estSoignant } from "@/lib/authz";
+import { estPraticienValide } from "@/lib/validation";
 import { journaliser } from "@/lib/audit";
 
 const BORNES = {
@@ -138,6 +139,18 @@ export async function creerConsultation(
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
   const d = parsed.data;
+  if (!(await estPraticienValide(d.medecinId))) {
+    return { error: "Praticien invalide." };
+  }
+  if (d.rendezVousId) {
+    const rdvLie = await prisma.rendezVous.findUnique({
+      where: { id: d.rendezVousId },
+      select: { patientId: true },
+    });
+    if (!rdvLie || rdvLie.patientId !== d.patientId) {
+      return { error: "Rendez-vous invalide pour ce patient." };
+    }
+  }
 
   let patientId = d.patientId;
   try {
@@ -191,6 +204,9 @@ export async function modifierConsultation(
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
   const d = parsed.data;
+  if (!(await estPraticienValide(d.medecinId))) {
+    return { error: "Praticien invalide." };
+  }
 
   let patientId = d.patientId;
   try {

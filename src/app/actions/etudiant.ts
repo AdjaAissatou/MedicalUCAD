@@ -126,7 +126,7 @@ export async function modifierMonProfil(
   _prev: ProfilState,
   formData: FormData
 ): Promise<ProfilState> {
-  const { patientId } = await requireEtudiant();
+  const { user, patientId } = await requireEtudiant();
 
   const parsed = profilSchema.safeParse({
     telephone: formData.get("telephone") ?? "",
@@ -137,6 +137,23 @@ export async function modifierMonProfil(
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
   const d = parsed.data;
+  const emailNorm = (d.email ?? "").trim().toLowerCase();
+
+  // L'email du profil sert aussi d'identifiant de connexion : on le garde
+  // synchronisé et unique.
+  if (emailNorm) {
+    const autre = await prisma.user.findFirst({
+      where: { email: emailNorm, NOT: { id: user.id } },
+      select: { id: true },
+    });
+    if (autre) {
+      return {
+        fieldErrors: {
+          email: ["Cet email est déjà utilisé par un autre compte."],
+        },
+      };
+    }
+  }
 
   await prisma.patient.update({
     where: { id: patientId },
@@ -146,6 +163,12 @@ export async function modifierMonProfil(
       adresse: d.adresse || null,
     },
   });
+  if (emailNorm) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { email: emailNorm },
+    });
+  }
 
   revalidatePath("/espace-etudiant/profil");
   return { ok: true };

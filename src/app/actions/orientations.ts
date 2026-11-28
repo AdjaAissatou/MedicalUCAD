@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/session";
 import { estSoignant } from "@/lib/authz";
+import { estPraticienValide } from "@/lib/validation";
+import { TRANSITIONS_ORIENTATION } from "@/lib/constants";
 
 const schema = z.object({
   patientId: z.string().min(1, "Veuillez sélectionner un patient."),
@@ -41,6 +43,9 @@ export async function creerOrientation(
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
   const d = parsed.data;
+  if (!(await estPraticienValide(d.medecinId))) {
+    return { fieldErrors: { medecinId: ["Praticien invalide."] } };
+  }
 
   try {
     await prisma.orientation.create({
@@ -69,6 +74,16 @@ export async function changerStatutOrientation(id: string, statut: string) {
   }
   if (!["EN_ATTENTE", "REALISEE", "ANNULEE"].includes(statut)) {
     throw new Error("Statut invalide.");
+  }
+  const orientation = await prisma.orientation.findUnique({
+    where: { id },
+    select: { statut: true },
+  });
+  if (!orientation) throw new Error("Orientation introuvable.");
+  if (statut === orientation.statut) return;
+  const autorisees = TRANSITIONS_ORIENTATION[orientation.statut] ?? [];
+  if (!autorisees.includes(statut)) {
+    throw new Error("Changement de statut non autorisé.");
   }
   await prisma.orientation.update({ where: { id }, data: { statut } });
   revalidatePath("/orientations");
