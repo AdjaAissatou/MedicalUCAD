@@ -8,6 +8,7 @@ import { getSessionUser } from "@/lib/session";
 import { TYPES_PATIENT } from "@/lib/constants";
 import { enregistrePatients } from "@/lib/authz";
 import { journaliser } from "@/lib/audit";
+import { provisionnerCompteEtudiant } from "@/lib/comptes";
 
 const patientSchema = z.object({
   matricule: z.string().trim().min(1, "Le matricule est obligatoire."),
@@ -118,6 +119,14 @@ export async function creerPatient(
     action: "patient.create",
     cible: `patient#${patientId}`,
     details: `${d.prenom} ${d.nom}`,
+  });
+  // Accès au portail créé automatiquement pour un étudiant avec email.
+  await provisionnerCompteEtudiant({
+    id: patientId,
+    nom: d.nom,
+    prenom: d.prenom,
+    email: d.email || null,
+    type: d.type,
   });
   revalidatePath("/patients");
   redirect(`/patients/${patientId}`);

@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/session";
 import { enregistrePatients } from "@/lib/authz";
 import { journaliser } from "@/lib/audit";
+import { provisionnerCompteEtudiant } from "@/lib/comptes";
 import { validerLigne, type LigneBrute } from "@/lib/import-patients";
 
 export type RejetImport = {
@@ -105,7 +106,7 @@ export async function importerPatients(
     compteur++;
     const numeroDossier = `DM-${annee}-${String(compteur).padStart(4, "0")}`;
     try {
-      await prisma.patient.create({
+      const p = await prisma.patient.create({
         data: {
           matricule: data.matricule,
           nom: data.nom,
@@ -125,6 +126,14 @@ export async function importerPatients(
         },
       });
       crees++;
+      // Accès portail automatique pour un étudiant avec email institutionnel.
+      await provisionnerCompteEtudiant({
+        id: p.id,
+        nom: data.nom,
+        prenom: data.prenom,
+        email: data.email,
+        type: data.type,
+      });
     } catch {
       compteur--; // le numéro n'a pas été consommé
       rejets.push({

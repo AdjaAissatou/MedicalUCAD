@@ -26,6 +26,8 @@ model User {
   specialite   String? // pour les médecins (ex: Généraliste, Dentiste)
   telephone    String?
   actif        Boolean  @default(true)
+  // Compte créé avec un mot de passe provisoire : changement forcé à la 1re connexion.
+  motDePasseProvisoire Boolean @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
