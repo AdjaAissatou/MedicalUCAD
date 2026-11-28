@@ -337,10 +337,12 @@ model JournalAudit {
   userRole  String?
   action    String // ex: patient.create, consultation.update, dossier.view
   cible     String? // entité concernée (type#id ou libellé)
+  patientId String? // dossier concerné (traçabilité par patient)
   details   String?
   ip        String?
   createdAt DateTime @default(now())
 
   @@index([createdAt])
   @@index([userId])
+  @@index([patientId])
 }

@@ -30,6 +30,7 @@ export async function journaliser(opts: {
   user?: Acteur;
   action: string;
   cible?: string;
+  patientId?: string | null;
   details?: string;
 }): Promise<void> {
   try {
@@ -40,6 +41,7 @@ export async function journaliser(opts: {
         userRole: opts.user?.role ?? null,
         action: opts.action,
         cible: opts.cible ?? null,
+        patientId: opts.patientId ?? null,
         details: opts.details ?? null,
         ip: await adresseIp(),
       },

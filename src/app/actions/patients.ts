@@ -136,6 +136,7 @@ export async function creerPatient(
     user,
     action: "patient.create",
     cible: `patient#${patientId}`,
+    patientId,
     details: `${d.prenom} ${d.nom}`,
   });
   // Accès au portail créé automatiquement pour un étudiant avec email.
@@ -214,7 +215,12 @@ export async function modifierPatient(
     return { error: "Une erreur est survenue lors de la mise à jour." };
   }
 
-  await journaliser({ user, action: "patient.update", cible: `patient#${id}` });
+  await journaliser({
+    user,
+    action: "patient.update",
+    cible: `patient#${id}`,
+    patientId: id,
+  });
   revalidatePath(`/patients/${id}`);
   revalidatePath("/patients");
   redirect(`/patients/${id}`);
@@ -227,7 +233,12 @@ export async function supprimerPatient(id: string) {
     throw new Error("Action non autorisée.");
   }
   await prisma.patient.delete({ where: { id } });
-  await journaliser({ user, action: "patient.delete", cible: `patient#${id}` });
+  await journaliser({
+    user,
+    action: "patient.delete",
+    cible: `patient#${id}`,
+    patientId: id,
+  });
   revalidatePath("/patients");
   redirect("/patients");
 }

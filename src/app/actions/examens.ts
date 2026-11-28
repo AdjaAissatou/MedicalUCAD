@@ -69,6 +69,7 @@ export async function creerDemandeExamen(
       user,
       action: "examen.demande",
       cible: `examen#${demande.id}`,
+      patientId,
       details: d.type,
     });
   } catch {
@@ -91,7 +92,7 @@ export async function changerStatutExamen(id: string, statut: string) {
   }
   const demande = await prisma.demandeExamen.findUnique({
     where: { id },
-    select: { statut: true },
+    select: { statut: true, patientId: true },
   });
   if (!demande) throw new Error("Examen introuvable.");
   if (statut === demande.statut) return;
@@ -100,7 +101,13 @@ export async function changerStatutExamen(id: string, statut: string) {
     throw new Error("Changement de statut non autorisé.");
   }
   await prisma.demandeExamen.update({ where: { id }, data: { statut } });
-  await journaliser({ user, action: "examen.statut", cible: `examen#${id}`, details: statut });
+  await journaliser({
+    user,
+    action: "examen.statut",
+    cible: `examen#${id}`,
+    patientId: demande.patientId,
+    details: statut,
+  });
   revalidatePath("/examens");
   revalidatePath(`/examens/${id}`);
 }
@@ -166,7 +173,12 @@ export async function enregistrerResultat(
       where: { id: d.demandeId },
       data: { statut: "TERMINE" },
     });
-    await journaliser({ user, action: "examen.resultat", cible: `examen#${d.demandeId}` });
+    await journaliser({
+      user,
+      action: "examen.resultat",
+      cible: `examen#${d.demandeId}`,
+      patientId: patientId || null,
+    });
     if (patientId) {
       await notifierPatient(patientId, {
         titre: "Résultat d'examen disponible",
@@ -188,8 +200,17 @@ export async function supprimerDemandeExamen(id: string) {
   const user = await getSessionUser();
   if (!user) redirect("/login");
   if (!estSoignant(user)) throw new Error("Action non autorisée.");
+  const aSupprimer = await prisma.demandeExamen.findUnique({
+    where: { id },
+    select: { patientId: true },
+  });
   await prisma.demandeExamen.delete({ where: { id } });
-  await journaliser({ user, action: "examen.delete", cible: `examen#${id}` });
+  await journaliser({
+    user,
+    action: "examen.delete",
+    cible: `examen#${id}`,
+    patientId: aSupprimer?.patientId,
+  });
   revalidatePath("/examens");
   redirect("/examens");
 }

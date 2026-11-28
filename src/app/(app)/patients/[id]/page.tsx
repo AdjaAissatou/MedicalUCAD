@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/empty-state";
 import { AccesEtudiantCard } from "@/components/patients/acces-etudiant-card";
 import { DossierStructure } from "@/components/patients/dossier-structure";
 import { ConstantesEvolution } from "@/components/patients/constantes-evolution";
+import { TracabiliteDossier } from "@/components/patients/tracabilite-dossier";
 import {
   estSoignant,
   enregistrePatients,
@@ -111,6 +112,7 @@ export default async function PatientDetail({
     user,
     action: "dossier.view",
     cible: `patient#${patient.id}`,
+    patientId: patient.id,
     details: `${patient.prenom} ${patient.nom}`,
   });
 
@@ -470,6 +472,8 @@ export default async function PatientDetail({
               )}
             </CardContent>
           </Card>
+
+          <TracabiliteDossier patientId={patient.id} />
         </div>
       </div>
     </div>

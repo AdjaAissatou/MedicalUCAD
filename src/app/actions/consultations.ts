@@ -180,6 +180,7 @@ export async function creerConsultation(
     user,
     action: "consultation.create",
     cible: `patient#${patientId}`,
+    patientId,
   });
   revalidatePath("/consultations");
   revalidatePath(`/patients/${patientId}`);
@@ -227,6 +228,7 @@ export async function modifierConsultation(
     user,
     action: "consultation.update",
     cible: `consultation#${id}`,
+    patientId,
   });
   revalidatePath("/consultations");
   revalidatePath(`/patients/${patientId}`);

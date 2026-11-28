@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/empty-state";
 import { formatDateHeure } from "@/lib/utils";
-import { ROLE_LABELS } from "@/lib/constants";
+import { ROLE_LABELS, ACTION_LABELS } from "@/lib/constants";
 import { ScrollText } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -63,9 +63,9 @@ export default async function JournalAuditPage() {
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <code className="rounded bg-secondary px-1.5 py-0.5 text-xs text-foreground">
-                          {e.action}
-                        </code>
+                        <span className="text-foreground">
+                          {ACTION_LABELS[e.action] ?? e.action}
+                        </span>
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">
                         {e.cible ?? "—"}

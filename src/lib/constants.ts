@@ -180,6 +180,34 @@ export const STATUT_ORDONNANCE_VARIANTS: Record<string, BadgeProps["variant"]> =
   ANNULEE: "neutral",
 };
 
+// Libellés lisibles des actions du journal d'audit.
+export const ACTION_LABELS: Record<string, string> = {
+  "patient.create": "Dossier créé",
+  "patient.update": "Dossier modifié",
+  "patient.delete": "Dossier supprimé",
+  "patient.import": "Dossiers importés",
+  "dossier.view": "Dossier consulté",
+  "antecedent.add": "Antécédent ajouté",
+  "antecedent.delete": "Antécédent retiré",
+  "allergie.add": "Allergie ajoutée",
+  "allergie.delete": "Allergie retirée",
+  "vaccination.add": "Vaccination ajoutée",
+  "vaccination.delete": "Vaccination retirée",
+  "consultation.create": "Consultation enregistrée",
+  "consultation.update": "Consultation modifiée",
+  "ordonnance.create": "Ordonnance établie",
+  "ordonnance.delivrer": "Ordonnance délivrée",
+  "ordonnance.annuler": "Ordonnance annulée",
+  "examen.demande": "Examen demandé",
+  "examen.statut": "Statut d'examen modifié",
+  "examen.resultat": "Résultat d'examen saisi",
+  "examen.delete": "Demande d'examen supprimée",
+  "utilisateur.create": "Utilisateur créé",
+  "utilisateur.update": "Utilisateur modifié",
+  "utilisateur.activation": "Activation modifiée",
+  "utilisateur.delete": "Utilisateur supprimé",
+};
+
 // Machine à états des examens : « Terminé » est final ; un examen annulé peut
 // être relancé (→ Demandé).
 export const TRANSITIONS_EXAMEN: Record<string, readonly string[]> = {

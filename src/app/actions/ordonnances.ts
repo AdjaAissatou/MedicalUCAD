@@ -100,6 +100,7 @@ export async function creerOrdonnance(
     user,
     action: "ordonnance.create",
     cible: `patient#${input.patientId}`,
+    patientId: input.patientId,
     details: `${lignes.length} ligne(s)`,
   });
   await notifierPatient(input.patientId, {
@@ -189,6 +190,7 @@ export async function delivrerOrdonnance(id: string) {
     user,
     action: "ordonnance.delivrer",
     cible: `ordonnance#${id}`,
+    patientId: ordo.patientId,
     details: statut,
   });
   if (toutes || statut === "PARTIELLE") {
@@ -227,7 +229,12 @@ export async function annulerOrdonnance(id: string) {
     where: { id },
     data: { statut: "ANNULEE" },
   });
-  await journaliser({ user, action: "ordonnance.annuler", cible: `ordonnance#${id}` });
+  await journaliser({
+    user,
+    action: "ordonnance.annuler",
+    cible: `ordonnance#${id}`,
+    patientId: ordo.patientId,
+  });
   revalidatePath("/ordonnances");
   revalidatePath(`/ordonnances/${id}`);
   revalidatePath(`/patients/${ordo.patientId}`);

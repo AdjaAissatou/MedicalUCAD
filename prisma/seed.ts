@@ -564,6 +564,65 @@ async function main() {
     },
   });
 
+  console.log("🧾 Journal d'audit (démo)…");
+  await prisma.journalAudit.createMany({
+    data: [
+      {
+        action: "patient.create",
+        patientId: patients[0].id,
+        userEmail: "secretaire@ucad.edu.sn",
+        userRole: "SECRETAIRE",
+        details: `${patients[0].prenom} ${patients[0].nom}`,
+        createdAt: jour(-120, 8, 55),
+      },
+      {
+        action: "consultation.create",
+        patientId: patients[0].id,
+        userEmail: medecin1.email,
+        userRole: "MEDECIN",
+        createdAt: jour(-120, 9, 15),
+      },
+      {
+        action: "antecedent.add",
+        patientId: patients[0].id,
+        userEmail: medecin1.email,
+        userRole: "MEDECIN",
+        details: "Asthme allergique",
+        createdAt: jour(-120, 9, 20),
+      },
+      {
+        action: "consultation.create",
+        patientId: patients[0].id,
+        userEmail: medecin1.email,
+        userRole: "MEDECIN",
+        createdAt: jour(-40, 11, 0),
+      },
+      {
+        action: "ordonnance.create",
+        patientId: patients[0].id,
+        userEmail: medecin1.email,
+        userRole: "MEDECIN",
+        details: "3 ligne(s)",
+        createdAt: jour(-5, 9, 30),
+      },
+      {
+        action: "examen.demande",
+        patientId: patients[0].id,
+        userEmail: medecin1.email,
+        userRole: "MEDECIN",
+        details: "NFS (Numération formule sanguine)",
+        createdAt: jour(-4, 10, 0),
+      },
+      {
+        action: "patient.update",
+        patientId: patients[0].id,
+        userEmail: "secretaire@ucad.edu.sn",
+        userRole: "SECRETAIRE",
+        createdAt: jour(-2, 14, 10),
+      },
+    ],
+  });
+
   console.log("✅ Données de démonstration créées avec succès.");
   console.log("   Administrateur : admin@ucad.edu.sn / passer123");
   console.log("   Direction      : direction@ucad.edu.sn / passer123");

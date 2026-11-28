@@ -38,6 +38,7 @@ export async function ajouterAntecedent(formData: FormData) {
     user,
     action: "antecedent.add",
     cible: `dossier#${dossierId}`,
+    patientId: patientId || null,
     details: libelle,
   });
   if (patientId) revalidatePath(`/patients/${patientId}`);
@@ -49,7 +50,12 @@ export async function supprimerAntecedent(formData: FormData) {
   const patientId = texte(formData.get("patientId"));
   if (id) {
     await prisma.antecedentMedical.delete({ where: { id } });
-    await journaliser({ user, action: "antecedent.delete", cible: `antecedent#${id}` });
+    await journaliser({
+      user,
+      action: "antecedent.delete",
+      cible: `antecedent#${id}`,
+      patientId: patientId || null,
+    });
   }
   if (patientId) revalidatePath(`/patients/${patientId}`);
 }
@@ -74,6 +80,7 @@ export async function ajouterAllergie(formData: FormData) {
     user,
     action: "allergie.add",
     cible: `dossier#${dossierId}`,
+    patientId: patientId || null,
     details: substance,
   });
   if (patientId) revalidatePath(`/patients/${patientId}`);
@@ -85,7 +92,12 @@ export async function supprimerAllergie(formData: FormData) {
   const patientId = texte(formData.get("patientId"));
   if (id) {
     await prisma.allergie.delete({ where: { id } });
-    await journaliser({ user, action: "allergie.delete", cible: `allergie#${id}` });
+    await journaliser({
+      user,
+      action: "allergie.delete",
+      cible: `allergie#${id}`,
+      patientId: patientId || null,
+    });
   }
   if (patientId) revalidatePath(`/patients/${patientId}`);
 }
@@ -112,6 +124,7 @@ export async function ajouterVaccination(formData: FormData) {
     user,
     action: "vaccination.add",
     cible: `dossier#${dossierId}`,
+    patientId: patientId || null,
     details: vaccin,
   });
   if (patientId) revalidatePath(`/patients/${patientId}`);
@@ -123,7 +136,12 @@ export async function supprimerVaccination(formData: FormData) {
   const patientId = texte(formData.get("patientId"));
   if (id) {
     await prisma.vaccination.delete({ where: { id } });
-    await journaliser({ user, action: "vaccination.delete", cible: `vaccination#${id}` });
+    await journaliser({
+      user,
+      action: "vaccination.delete",
+      cible: `vaccination#${id}`,
+      patientId: patientId || null,
+    });
   }
   if (patientId) revalidatePath(`/patients/${patientId}`);
 }
