@@ -35,6 +35,11 @@ export function gerePharmacie(user: Pick<SessionUser, "role"> | null): boolean {
   return user?.role === "PHARMACIEN";
 }
 
+/** Peut prescrire une ordonnance (acte médical réservé au médecin). */
+export function peutPrescrire(user: Pick<SessionUser, "role"> | null): boolean {
+  return user?.role === "MEDECIN";
+}
+
 /**
  * Peut créer/modifier les dossiers patients et rendez-vous.
  * L'administrateur (technique) n'a pas accès aux données médicales.
@@ -73,6 +78,7 @@ export type CleModule =
   | "consultations"
   | "orientations"
   | "examens"
+  | "ordonnances"
   | "pharmacie"
   | "administration"
   | "supervision";
@@ -104,6 +110,9 @@ export function peutAccederModule(
       return estSoignant(user);
     case "examens":
       return estSoignant(user) || estLaborantin(user);
+    case "ordonnances":
+      // Prescription (médecin) et dispensation (pharmacien).
+      return peutPrescrire(user) || gerePharmacie(user);
     case "pharmacie":
       return gerePharmacie(user);
     case "administration":

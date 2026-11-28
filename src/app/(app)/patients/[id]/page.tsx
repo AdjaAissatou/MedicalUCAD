@@ -9,7 +9,12 @@ import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { EmptyState } from "@/components/empty-state";
 import { AccesEtudiantCard } from "@/components/patients/acces-etudiant-card";
 import { DossierStructure } from "@/components/patients/dossier-structure";
-import { estSoignant, enregistrePatients, gereDossiers } from "@/lib/authz";
+import {
+  estSoignant,
+  enregistrePatients,
+  gereDossiers,
+  peutPrescrire,
+} from "@/lib/authz";
 import { initiales, age, formatDateHeure } from "@/lib/utils";
 import {
   TYPE_PATIENT_LABELS,
@@ -31,6 +36,7 @@ import {
   FileText,
   Share2,
   FlaskConical,
+  ScrollText,
   History,
 } from "lucide-react";
 
@@ -114,6 +120,7 @@ export default async function PatientDetail({
   const peutSoigner = estSoignant(user);
   const peutEnregistrer = enregistrePatients(user);
   const peutRdv = gereDossiers(user);
+  const peutPrescrireOrdo = peutPrescrire(user);
 
   // Chronologie médicale unifiée : consultations, rendez-vous, orientations
   // et ordonnances, fusionnés et triés du plus récent au plus ancien.
@@ -288,6 +295,14 @@ export default async function PatientDetail({
                 <Button variant="outline" size="sm">
                   <FlaskConical className="h-4 w-4" />
                   Examen
+                </Button>
+              </Link>
+            )}
+            {peutPrescrireOrdo && (
+              <Link href={`/ordonnances/nouvelle?patient=${patient.id}`}>
+                <Button variant="outline" size="sm">
+                  <ScrollText className="h-4 w-4" />
+                  Ordonnance
                 </Button>
               </Link>
             )}

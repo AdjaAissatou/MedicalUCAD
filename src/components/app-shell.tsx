@@ -16,6 +16,7 @@ import {
   Stethoscope,
   Share2,
   FlaskConical,
+  ScrollText,
   Pill,
   ShieldCheck,
   Menu,
@@ -31,6 +32,7 @@ const NAV = [
   { href: "/consultations", cle: "consultations", label: "Consultations", icon: Stethoscope },
   { href: "/orientations", cle: "orientations", label: "Orientations", icon: Share2 },
   { href: "/examens", cle: "examens", label: "Examens", icon: FlaskConical },
+  { href: "/ordonnances", cle: "ordonnances", label: "Ordonnances", icon: ScrollText },
   { href: "/pharmacie", cle: "pharmacie", label: "Pharmacie", icon: Pill },
   { href: "/administration", cle: "administration", label: "Administration", icon: ShieldCheck },
 ] as const;
@@ -54,7 +56,7 @@ export function AppShell({
 
   return (
     <div className="min-h-screen app-canvas">
-      <header className="sticky top-0 z-30 border-b border-border bg-card/80 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-border bg-card/80 backdrop-blur print:hidden">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Link
             href={accueilParRole(user)}

@@ -8,8 +8,16 @@ import { formatDate } from "@/lib/utils";
 import {
   STATUT_EXAMEN_LABELS,
   STATUT_EXAMEN_VARIANTS,
+  STATUT_ORDONNANCE_LABELS,
+  STATUT_ORDONNANCE_VARIANTS,
 } from "@/lib/constants";
-import { Stethoscope, Share2, ArrowRight, FlaskConical } from "lucide-react";
+import {
+  Stethoscope,
+  Share2,
+  ArrowRight,
+  FlaskConical,
+  ScrollText,
+} from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +34,7 @@ export default async function MonSuivi() {
   const user = await getSessionUser();
   const patientId = user!.patientId!;
 
-  const [consultations, orientations, examens] = await Promise.all([
+  const [consultations, orientations, examens, ordonnances] = await Promise.all([
     prisma.consultation.findMany({
       where: { patientId },
       include: { medecin: true },
@@ -40,6 +48,11 @@ export default async function MonSuivi() {
     prisma.demandeExamen.findMany({
       where: { patientId },
       include: { resultat: true },
+      orderBy: { date: "desc" },
+    }),
+    prisma.ordonnance.findMany({
+      where: { patientId },
+      include: { lignes: true },
       orderBy: { date: "desc" },
     }),
   ]);
@@ -179,6 +192,42 @@ export default async function MonSuivi() {
                     <p className="mt-2 text-xs text-muted-foreground">
                       {formatDate(e.date)}
                     </p>
+                  </CardContent>
+                </Card>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Ordonnances */}
+      {ordonnances.length > 0 && (
+        <section>
+          <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+            <ScrollText className="h-4 w-4 text-primary" /> Ordonnances
+          </h2>
+          <div className="space-y-2">
+            {ordonnances.map((o, i) => (
+              <Reveal key={o.id} index={i} variant="fade">
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-medium text-foreground">
+                        Ordonnance du {formatDate(o.date)}
+                      </p>
+                      <Badge variant={STATUT_ORDONNANCE_VARIANTS[o.statut]}>
+                        {STATUT_ORDONNANCE_LABELS[o.statut] ?? o.statut}
+                      </Badge>
+                    </div>
+                    <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+                      {o.lignes.map((l) => (
+                        <li key={l.id}>
+                          <span className="text-foreground">{l.designation}</span>
+                          {l.posologie ? ` — ${l.posologie}` : ""}
+                          {l.duree ? ` · ${l.duree}` : ""}
+                        </li>
+                      ))}
+                    </ul>
                   </CardContent>
                 </Card>
               </Reveal>

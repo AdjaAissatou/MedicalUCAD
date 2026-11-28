@@ -11,14 +11,24 @@ import { Reveal } from "@/components/reveal";
 import { AnimatedNumber } from "@/components/animated-number";
 import { StockActions } from "@/components/pharmacie/stock-actions";
 import { formatDate } from "@/lib/utils";
-import { Pill, TriangleAlert, PackageCheck, PackageX, Plus } from "lucide-react";
+import {
+  Pill,
+  TriangleAlert,
+  PackageCheck,
+  PackageX,
+  Plus,
+  ArrowRight,
+} from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function PharmaciePage() {
-  const [user, medicaments] = await Promise.all([
+  const [user, medicaments, aDelivrer] = await Promise.all([
     getSessionUser(),
     prisma.medicament.findMany({ orderBy: { nom: "asc" } }),
+    prisma.ordonnance.count({
+      where: { statut: { in: ["EN_ATTENTE", "PARTIELLE"] } },
+    }),
   ]);
   const peutGerer = gerePharmacie(user);
 
@@ -61,6 +71,19 @@ export default async function PharmaciePage() {
           </Link>
         )}
       </PageHeader>
+
+      {peutGerer && aDelivrer > 0 && (
+        <Link
+          href="/ordonnances"
+          className="mb-6 flex items-center justify-between gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-foreground transition-colors hover:bg-warning/20"
+        >
+          <span className="flex items-center gap-2 font-medium">
+            <PackageCheck className="h-4 w-4 text-warning" />
+            {aDelivrer} ordonnance{aDelivrer > 1 ? "s" : ""} à délivrer
+          </span>
+          <ArrowRight className="h-4 w-4 text-muted-foreground" />
+        </Link>
+      )}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         {stats.map((s, i) => (

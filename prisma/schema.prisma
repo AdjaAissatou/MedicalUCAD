@@ -39,6 +39,8 @@ model User {
   examensPrescrits DemandeExamen[]  @relation("MedecinExamens")
   resultatsExamen  ResultatExamen[] @relation("LaborantinResultats")
   notifications    Notification[]
+  ordonnances          Ordonnance[] @relation("MedecinOrdonnances")
+  ordonnancesDelivrees Ordonnance[] @relation("PharmacienOrdonnances")
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -291,13 +293,23 @@ model Ordonnance {
   id             String        @id @default(cuid())
   patientId      String
   patient        Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  medecinId      String
+  medecin        User          @relation("MedecinOrdonnances", fields: [medecinId], references: [id])
   consultationId String?
   consultation   Consultation? @relation(fields: [consultationId], references: [id])
-  statut         String        @default("EN_ATTENTE")
+  statut         String        @default("EN_ATTENTE") // EN_ATTENTE | DELIVREE | PARTIELLE | ANNULEE
+  notes          String?
   date           DateTime      @default(now())
+  delivreLe      DateTime?
+  delivreParId   String?
+  delivrePar     User?         @relation("PharmacienOrdonnances", fields: [delivreParId], references: [id])
   createdAt      DateTime      @default(now())
 
   lignes LigneOrdonnance[]
+
+  @@index([patientId])
+  @@index([medecinId])
+  @@index([statut])
 }
 
 model LigneOrdonnance {

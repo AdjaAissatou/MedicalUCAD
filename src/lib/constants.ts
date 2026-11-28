@@ -157,3 +157,25 @@ export const SPECIALITES_PAR_ROLE: Record<string, readonly string[]> = {
   MEDECIN: SPECIALITES_MEDECIN,
   INFIRMIER: SPECIALITES_INFIRMIER,
 };
+
+// ─── Ordonnances ───
+export const STATUTS_ORDONNANCE = [
+  "EN_ATTENTE",
+  "DELIVREE",
+  "PARTIELLE",
+  "ANNULEE",
+] as const;
+
+export const STATUT_ORDONNANCE_LABELS: Record<string, string> = {
+  EN_ATTENTE: "À délivrer",
+  DELIVREE: "Délivrée",
+  PARTIELLE: "Partiellement délivrée",
+  ANNULEE: "Annulée",
+};
+
+export const STATUT_ORDONNANCE_VARIANTS: Record<string, BadgeProps["variant"]> = {
+  EN_ATTENTE: "warning",
+  DELIVREE: "success",
+  PARTIELLE: "info",
+  ANNULEE: "neutral",
+};

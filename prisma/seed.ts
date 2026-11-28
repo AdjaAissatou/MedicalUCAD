@@ -483,6 +483,48 @@ async function main() {
     ],
   });
 
+  console.log("📝 Création d'une ordonnance de démonstration…");
+  const paracetamol = await prisma.medicament.findFirst({
+    where: { nom: "Paracétamol 500mg" },
+  });
+  const amoxicilline = await prisma.medicament.findFirst({
+    where: { nom: "Amoxicilline 1g" },
+  });
+  await prisma.ordonnance.create({
+    data: {
+      patientId: patients[0].id,
+      medecinId: medecin1.id,
+      statut: "EN_ATTENTE",
+      notes:
+        "À prendre pendant les repas. Revenir en cas de fièvre persistante.",
+      lignes: {
+        create: [
+          {
+            medicamentId: paracetamol?.id ?? null,
+            designation: "Paracétamol 500mg",
+            posologie: "1 cp 3 fois par jour",
+            duree: "5 jours",
+            quantite: 20,
+          },
+          {
+            // Quantité supérieure au stock (8) → dispensation partielle en démo.
+            medicamentId: amoxicilline?.id ?? null,
+            designation: "Amoxicilline 1g",
+            posologie: "1 cp matin et soir",
+            duree: "7 jours",
+            quantite: 14,
+          },
+          {
+            designation: "Vitamine C (hors catalogue)",
+            posologie: "1 cp par jour",
+            duree: "10 jours",
+            quantite: 10,
+          },
+        ],
+      },
+    },
+  });
+
   console.log("✅ Données de démonstration créées avec succès.");
   console.log("   Administrateur : admin@ucad.edu.sn / passer123");
   console.log("   Direction      : direction@ucad.edu.sn / passer123");
