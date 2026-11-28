@@ -53,6 +53,10 @@
   --info: #4386c6;
 
   --radius: 0.625rem; /* boutons ~10px ; cartes (rounded-xl) ~14px */
+
+  /* Couleurs de série (graphiques) — validées CVD/contraste. */
+  --chart-1: #0d9488; /* série 1 / valeur unique (teal) */
+  --chart-2: #d5a84b; /* série 2 (or) */
 }
 
 /* Thème sombre : préférence système au premier contact… */
@@ -88,6 +92,8 @@
     --warning: #e9a23b;
     --success: #2cbf86;
     --info: #5b9ad6;
+    --chart-1: #0d9488;
+    --chart-2: #b98e38;
   }
 }
 
@@ -123,6 +129,8 @@
   --warning: #e9a23b;
   --success: #2cbf86;
   --info: #5b9ad6;
+  --chart-1: #0d9488;
+  --chart-2: #b98e38;
 }
 
 @theme inline {

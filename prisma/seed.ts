@@ -330,6 +330,45 @@ async function main() {
     },
   });
 
+  // Historique de constantes (démo) pour illustrer les courbes d'évolution.
+  await prisma.consultation.createMany({
+    data: [
+      {
+        patientId: patients[0].id,
+        medecinId: medecin1.id,
+        date: jour(-120, 9, 0),
+        motif: "Consultation de contrôle",
+        poids: 55,
+        taille: 165,
+        temperature: 37.0,
+        tensionArt: "10/7",
+        pouls: 82,
+      },
+      {
+        patientId: patients[0].id,
+        medecinId: medecin1.id,
+        date: jour(-80, 10, 30),
+        motif: "Suivi",
+        poids: 56.5,
+        taille: 165,
+        temperature: 36.8,
+        tensionArt: "11/7",
+        pouls: 79,
+      },
+      {
+        patientId: patients[0].id,
+        medecinId: medecin1.id,
+        date: jour(-40, 11, 0),
+        motif: "Suivi",
+        poids: 57,
+        taille: 165,
+        temperature: 37.3,
+        tensionArt: "12/8",
+        pouls: 74,
+      },
+    ],
+  });
+
   await prisma.consultation.create({
     data: {
       patientId: patients[2].id,

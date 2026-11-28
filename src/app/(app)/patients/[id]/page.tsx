@@ -9,6 +9,7 @@ import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { EmptyState } from "@/components/empty-state";
 import { AccesEtudiantCard } from "@/components/patients/acces-etudiant-card";
 import { DossierStructure } from "@/components/patients/dossier-structure";
+import { ConstantesEvolution } from "@/components/patients/constantes-evolution";
 import {
   estSoignant,
   enregistrePatients,
@@ -384,6 +385,8 @@ export default async function PatientDetail({
             allergies={d?.allergieList ?? []}
             vaccinations={d?.vaccinations ?? []}
           />
+
+          <ConstantesEvolution consultations={patient.consultations} />
 
           {/* Synthèse (texte libre) */}
           {(d?.traitementEnCours?.trim() || d?.observations?.trim()) && (

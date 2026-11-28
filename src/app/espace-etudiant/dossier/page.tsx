@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/reveal";
 import { age, formatDate } from "@/lib/utils";
 import { TYPE_PATIENT_LABELS } from "@/lib/constants";
+import { ConstantesEvolution } from "@/components/patients/constantes-evolution";
 import { Droplet, TriangleAlert, FileHeart } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,19 @@ export default async function MonDossier() {
   const user = await getSessionUser();
   const patient = await prisma.patient.findUnique({
     where: { id: user!.patientId! },
-    include: { dossier: true },
+    include: {
+      dossier: true,
+      consultations: {
+        select: {
+          date: true,
+          poids: true,
+          temperature: true,
+          tensionArt: true,
+          pouls: true,
+        },
+        orderBy: { date: "asc" },
+      },
+    },
   });
   const d = patient?.dossier;
 
@@ -102,6 +115,8 @@ export default async function MonDossier() {
           </Card>
         </div>
       </Reveal>
+
+      <ConstantesEvolution consultations={patient?.consultations ?? []} />
 
       {/* Antécédents */}
       <Reveal index={2}>
