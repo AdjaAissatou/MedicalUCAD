@@ -43,6 +43,23 @@ model User {
   notifications    Notification[]
   ordonnances          Ordonnance[] @relation("MedecinOrdonnances")
   ordonnancesDelivrees Ordonnance[] @relation("PharmacienOrdonnances")
+  appareils        AppareilPush[]
+}
+
+// ─────────────────────────────────────────────────────────────
+// Appareils mobiles enregistrés pour les notifications push (FCM/APNs
+// via Capacitor). Un même compte peut avoir plusieurs appareils.
+// ─────────────────────────────────────────────────────────────
+model AppareilPush {
+  id        String   @id @default(cuid())
+  token     String   @unique // jeton d'enregistrement FCM/APNs
+  plateforme String  @default("android") // android | ios | web
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
 // ─────────────────────────────────────────────────────────────

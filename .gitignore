@@ -41,6 +41,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# capacitor — dossiers natifs générés (régénérer avec `npx cap add android|ios`)
+/android
+/ios
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

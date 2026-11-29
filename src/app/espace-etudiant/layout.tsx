@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/session";
 import { estEtudiant } from "@/lib/authz";
 import { EtudiantShell } from "@/components/etudiant/etudiant-shell";
 import { MotDePasseProvisoire } from "@/components/etudiant/mot-de-passe-provisoire";
+import { PushRegistrar } from "@/components/etudiant/push-registrar";
 
 export default async function EspaceEtudiantLayout({
   children,
@@ -25,6 +26,7 @@ export default async function EspaceEtudiantLayout({
 
   return (
     <EtudiantShell user={user} notifications={notifications}>
+      <PushRegistrar />
       {compte?.motDePasseProvisoire ? (
         <MotDePasseProvisoire prenom={user.prenom} />
       ) : (

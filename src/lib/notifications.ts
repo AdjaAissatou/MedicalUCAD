@@ -1,8 +1,10 @@
 import "server-only";
 import { prisma } from "./prisma";
+import { envoyerPushAuCompte } from "./push";
 
 /**
- * Crée une notification pour le compte étudiant lié à un patient (s'il existe).
+ * Crée une notification pour le compte étudiant lié à un patient (s'il existe),
+ * puis envoie un push mobile sur ses appareils (si le push est configuré).
  * Best-effort : n'interrompt jamais l'action métier.
  */
 export async function notifierPatient(
@@ -23,6 +25,8 @@ export async function notifierPatient(
         lien: data.lien ?? null,
       },
     });
+    // Push mobile (no-op si Firebase non configuré).
+    await envoyerPushAuCompte(compte.id, data);
   } catch {
     // Notification best-effort.
   }
