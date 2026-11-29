@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/reveal";
 import { formatDateHeure, formatDate } from "@/lib/utils";
 import { STATUT_RDV_LABELS, STATUT_RDV_VARIANTS } from "@/lib/constants";
+import { InstallPwa } from "@/components/install-pwa";
 import {
   CalendarPlus,
   CalendarClock,
@@ -61,6 +62,8 @@ export default async function AccueilEtudiant() {
           </div>
         </div>
       </Reveal>
+
+      <InstallPwa />
 
       {/* Prochain rendez-vous */}
       <Reveal index={1}>

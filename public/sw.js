@@ -1,12 +1,19 @@
-// Service worker minimal — UCAD Santé PWA
-// Stratégie : network-first pour la navigation (contenu frais), avec repli
-// sur le cache hors-ligne ; cache-first pour les ressources statiques.
-const CACHE = "ucad-sante-v1";
-const OFFLINE_URLS = ["/", "/login", "/manifest.webmanifest"];
+// Service worker — UCAD Medical PWA (v2)
+// Confidentialité : les pages authentifiées (données médicales) ne sont JAMAIS
+// mises en cache. Navigation = réseau d'abord, avec repli sur une page
+// hors-ligne ; les ressources statiques sont mises en cache.
+const CACHE = "ucad-medical-v2";
+const PRECACHE = [
+  "/offline",
+  "/login",
+  "/manifest.webmanifest",
+  "/icon-192.png",
+  "/icon-512.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(OFFLINE_URLS)).catch(() => {})
+    caches.open(CACHE).then((c) => c.addAll(PRECACHE)).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -29,32 +36,35 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation : réseau d'abord, cache en secours.
+  // Navigation : réseau d'abord ; en cas d'échec, page hors-ligne.
+  // On NE met PAS en cache ces réponses (données potentiellement sensibles).
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(request, copy)).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match(request).then((r) => r || caches.match("/")))
-    );
+    event.respondWith(fetch(request).catch(() => caches.match("/offline")));
     return;
   }
 
-  // Statique : cache d'abord.
-  event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request).then((res) => {
-          if (res.ok && (url.pathname.startsWith("/_next/") || url.pathname.startsWith("/icon"))) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(request, copy)).catch(() => {});
-          }
-          return res;
-        })
-    )
-  );
+  // Ressources statiques : cache d'abord, puis réseau (et mise en cache).
+  const statique =
+    url.pathname.startsWith("/_next/") ||
+    url.pathname.startsWith("/icon") ||
+    /\.(?:png|svg|jpg|jpeg|webp|woff2?|ico)$/.test(url.pathname);
+
+  if (statique) {
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request)
+            .then((res) => {
+              if (res.ok) {
+                const copy = res.clone();
+                caches.open(CACHE).then((c) => c.put(request, copy)).catch(() => {});
+              }
+              return res;
+            })
+            .catch(() => cached)
+      )
+    );
+  }
+  // Autres GET (API, etc.) : laissés au réseau (pas d'interception).
 });

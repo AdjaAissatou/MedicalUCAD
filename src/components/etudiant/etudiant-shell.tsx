@@ -126,7 +126,7 @@ export function EtudiantShell({
       </main>
 
       {/* Barre d'onglets mobile */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-3xl items-stretch justify-around">
           {NAV.map(({ href, label, icon: Icon, exact }) => {
             const a = actif(pathname, href, exact);
