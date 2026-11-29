@@ -10,6 +10,21 @@ function jour(offsetJours: number, heure: number, minute = 0): Date {
   return d;
 }
 
+/**
+ * Créneau de rendez-vous garanti sur un jour ouvré : le service médical est
+ * fermé le dimanche (cf. src/lib/rdv.ts). Si la date calculée tombe un
+ * dimanche, on la décale au lundi (RDV à venir) ou au samedi (RDV passé),
+ * afin que les données de démo restent cohérentes quel que soit le jour où
+ * l'on exécute le seed.
+ */
+function creneau(offsetJours: number, heure: number, minute = 0): Date {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetJours);
+  if (d.getDay() === 0) d.setDate(d.getDate() + (offsetJours < 0 ? -1 : 1));
+  d.setHours(heure, minute, 0, 0);
+  return d;
+}
+
 async function main() {
   console.log("🌱 Réinitialisation des données…");
   await prisma.ligneOrdonnance.deleteMany();
@@ -270,42 +285,42 @@ async function main() {
       {
         patientId: patients[0].id,
         medecinId: medecin1.id,
-        dateHeure: jour(0, 9, 0),
+        dateHeure: creneau(0, 9, 0),
         motif: "Suivi asthme",
         statut: "CONFIRME",
       },
       {
         patientId: patients[1].id,
         medecinId: medecin1.id,
-        dateHeure: jour(0, 10, 30),
+        dateHeure: creneau(0, 10, 30),
         motif: "Consultation générale",
         statut: "PLANIFIE",
       },
       {
         patientId: patients[3].id,
         medecinId: medecin2.id,
-        dateHeure: jour(0, 11, 15),
+        dateHeure: creneau(0, 11, 15),
         motif: "Contrôle dentaire",
         statut: "PLANIFIE",
       },
       {
         patientId: patients[2].id,
         medecinId: medecin1.id,
-        dateHeure: jour(1, 8, 30),
+        dateHeure: creneau(1, 8, 30),
         motif: "Renouvellement ordonnance HTA",
         statut: "PLANIFIE",
       },
       {
         patientId: patients[4].id,
         medecinId: medecin1.id,
-        dateHeure: jour(2, 14, 0),
+        dateHeure: creneau(2, 14, 0),
         motif: "Certificat médical",
         statut: "PLANIFIE",
       },
       {
         patientId: patients[0].id,
         medecinId: medecin1.id,
-        dateHeure: jour(-5, 9, 0),
+        dateHeure: creneau(-5, 9, 0),
         motif: "Première consultation",
         statut: "TERMINE",
       },
