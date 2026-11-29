@@ -102,3 +102,60 @@ export async function verifierDisponibilite(opts: {
 
   return null;
 }
+
+/** Pas entre deux créneaux proposés (minutes). */
+export const PAS_CRENEAU = 30;
+
+function minutesEnHHMM(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/**
+ * Liste les créneaux réservables (HH:MM) d'un médecin pour une date donnée :
+ * dans les horaires d'ouverture, hors dimanche, hors créneaux déjà occupés et
+ * hors créneaux déjà passés (si la date est aujourd'hui).
+ */
+export async function creneauxDisponibles(
+  medecinId: string,
+  dateISO: string,
+  duree = DUREE_RDV_DEFAUT
+): Promise<string[]> {
+  const base = new Date(`${dateISO}T00:00:00`);
+  if (!medecinId || Number.isNaN(base.getTime())) return [];
+  if (base.getDay() === 0) return []; // service fermé le dimanche
+
+  // Créneaux théoriques : 08h00 → (17h00 − durée), par pas de PAS_CRENEAU.
+  const theoriques: string[] = [];
+  for (let m = HORAIRE_DEBUT; m + duree <= HORAIRE_FIN; m += PAS_CRENEAU) {
+    theoriques.push(minutesEnHHMM(m));
+  }
+
+  const debutJour = new Date(base);
+  const finJour = new Date(base);
+  finJour.setHours(23, 59, 59, 999);
+
+  const occupes = await prisma.rendezVous.findMany({
+    where: {
+      medecinId,
+      statut: { notIn: STATUTS_LIBERES },
+      dateHeure: { gte: debutJour, lte: finJour },
+    },
+    select: { dateHeure: true, duree: true },
+  });
+
+  const maintenant = Date.now();
+  return theoriques.filter((hhmm) => {
+    const [h, mi] = hhmm.split(":").map(Number);
+    const debut = new Date(base);
+    debut.setHours(h, mi, 0, 0);
+    if (debut.getTime() <= maintenant) return false; // créneau passé
+    const fin = debut.getTime() + duree * 60_000;
+    return !occupes.some((r) => {
+      const rd = r.dateHeure.getTime();
+      const rf = rd + (r.duree || DUREE_RDV_DEFAUT) * 60_000;
+      return rd < fin && debut.getTime() < rf;
+    });
+  });
+}

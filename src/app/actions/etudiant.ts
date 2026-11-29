@@ -6,7 +6,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/session";
-import { verifierDisponibilite, messageIndispo } from "@/lib/rdv";
+import {
+  verifierDisponibilite,
+  messageIndispo,
+  creneauxDisponibles,
+} from "@/lib/rdv";
 
 /** Récupère la session étudiant + son patientId, ou redirige. */
 async function requireEtudiant() {
@@ -89,6 +93,16 @@ export async function reserverRendezVous(
   revalidatePath("/espace-etudiant/rendez-vous");
   revalidatePath("/espace-etudiant");
   redirect("/espace-etudiant/rendez-vous");
+}
+
+/** Créneaux libres d'un médecin pour une date (sélecteur de prise de RDV). */
+export async function creneauxMedecinEtudiant(
+  medecinId: string,
+  date: string
+): Promise<string[]> {
+  await requireEtudiant();
+  if (!medecinId || !date) return [];
+  return creneauxDisponibles(medecinId, date);
 }
 
 /** Annule un rendez-vous appartenant à l'étudiant connecté. */
