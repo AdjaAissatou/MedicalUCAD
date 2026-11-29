@@ -4,6 +4,9 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import { importerPatients, type ResultatImport } from "@/app/actions/import-patients";
 import type { LigneBrute } from "@/lib/import-patients";
 import { TYPES_PATIENT, TYPE_PATIENT_LABELS } from "@/lib/constants";
@@ -14,6 +17,8 @@ import {
   AlertTriangle,
   ArrowRight,
   Save,
+  Info,
+  UserRound,
 } from "lucide-react";
 
 type Ligne = {
@@ -21,7 +26,12 @@ type Ligne = {
   nom: string;
   prenom: string;
   type: string;
+  sexe: string;
+  naissance: string;
   telephone: string;
+  email: string;
+  faculte: string;
+  groupe: string;
 };
 
 const vide = (): Ligne => ({
@@ -29,14 +39,43 @@ const vide = (): Ligne => ({
   nom: "",
   prenom: "",
   type: "ETUDIANT",
+  sexe: "",
+  naissance: "",
   telephone: "",
+  email: "",
+  faculte: "",
+  groupe: "",
 });
 
-const cellClass =
-  "w-full rounded-md border border-input bg-card px-2.5 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const GROUPES = ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"];
+
+/** Champ étiqueté compact. */
+function Champ({
+  label,
+  htmlFor,
+  required,
+  hint,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  required?: boolean;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <Label htmlFor={htmlFor} required={required} className="text-xs">
+        {label}
+      </Label>
+      <div className="mt-1">{children}</div>
+      {hint && <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p>}
+    </div>
+  );
+}
 
 export function SaisieRapide() {
-  const [lignes, setLignes] = useState<Ligne[]>([vide(), vide(), vide()]);
+  const [lignes, setLignes] = useState<Ligne[]>([vide(), vide()]);
   const [resultat, setResultat] = useState<ResultatImport | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -70,130 +109,209 @@ export function SaisieRapide() {
         nom: l.nom,
         prenom: l.prenom,
         type: l.type,
+        sexe: l.sexe,
+        naissance: l.naissance,
         telephone: l.telephone,
+        email: l.email,
+        faculte: l.faculte,
+        groupe: l.groupe,
       }));
     if (candidates.length === 0) return;
     setResultat(null);
     startTransition(async () => {
       const r = await importerPatients(candidates);
       setResultat(r);
-      // Retire les lignes créées avec succès (par matricule).
-      if (r.crees > 0 && r.rejets.length === 0 && r.ignores.length === 0) {
-        setLignes([vide(), vide(), vide()]);
+      if (
+        r.crees > 0 &&
+        r.rejets.length === 0 &&
+        r.ignores.length === 0 &&
+        !(r.accesIgnores && r.accesIgnores.length)
+      ) {
+        setLignes([vide(), vide()]);
       }
     });
   }
 
   return (
     <div className="space-y-5">
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                <th className="px-3 py-2 font-medium">
-                  Matricule <span className="text-destructive">*</span>
-                </th>
-                <th className="px-3 py-2 font-medium">
-                  Nom <span className="text-destructive">*</span>
-                </th>
-                <th className="px-3 py-2 font-medium">
-                  Prénom <span className="text-destructive">*</span>
-                </th>
-                <th className="px-3 py-2 font-medium">Type</th>
-                <th className="px-3 py-2 font-medium">Téléphone</th>
-                <th className="px-3 py-2" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {lignes.map((l, i) => (
-                <tr key={i}>
-                  <td className="px-2 py-1.5">
-                    <input
-                      className={cellClass}
+      {/* Note : accès portail automatique */}
+      <div className="flex items-start gap-2.5 rounded-xl border border-primary/20 bg-primary/5 p-3.5 text-sm">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        <p className="text-muted-foreground">
+          Pour un <span className="font-medium text-foreground">étudiant</span>,
+          renseignez son <span className="font-medium text-foreground">email
+          institutionnel</span> : un accès au portail est créé automatiquement
+          (mot de passe provisoire{" "}
+          <span className="font-mono text-foreground">passer123</span>). Les
+          champs <span className="font-medium text-foreground">Matricule, Nom
+          et Prénom</span> sont obligatoires ; le reste est facultatif.
+        </p>
+      </div>
+
+      {/* Fiches patients */}
+      <div className="space-y-4">
+        {lignes.map((l, i) => {
+          const prete = Boolean(l.matricule && l.nom && l.prenom);
+          return (
+            <Card key={i}>
+              <CardContent className="p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <UserRound className="h-4 w-4" />
+                    </span>
+                    <span className="text-sm font-semibold text-foreground">
+                      Patient {i + 1}
+                    </span>
+                    {prete && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
+                        <CheckCircle2 className="h-3 w-3" /> Prêt
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => retirer(i)}
+                    aria-label={`Retirer le patient ${i + 1}`}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                  <Champ label="Matricule" htmlFor={`m-${i}`} required>
+                    <Input
+                      id={`m-${i}`}
                       value={l.matricule}
                       onChange={(e) => maj(i, "matricule", e.target.value)}
                       placeholder="N° carte / matricule"
-                      aria-label={`Matricule ligne ${i + 1}`}
                     />
-                  </td>
-                  <td className="px-2 py-1.5">
-                    <input
-                      className={cellClass}
+                  </Champ>
+                  <Champ label="Nom" htmlFor={`n-${i}`} required>
+                    <Input
+                      id={`n-${i}`}
                       value={l.nom}
                       onChange={(e) => maj(i, "nom", e.target.value)}
-                      aria-label={`Nom ligne ${i + 1}`}
                     />
-                  </td>
-                  <td className="px-2 py-1.5">
-                    <input
-                      className={cellClass}
+                  </Champ>
+                  <Champ label="Prénom" htmlFor={`p-${i}`} required>
+                    <Input
+                      id={`p-${i}`}
                       value={l.prenom}
                       onChange={(e) => maj(i, "prenom", e.target.value)}
-                      aria-label={`Prénom ligne ${i + 1}`}
                     />
-                  </td>
-                  <td className="px-2 py-1.5">
-                    <select
-                      className={cellClass}
+                  </Champ>
+                  <Champ label="Type" htmlFor={`t-${i}`}>
+                    <Select
+                      id={`t-${i}`}
                       value={l.type}
                       onChange={(e) => maj(i, "type", e.target.value)}
-                      aria-label={`Type ligne ${i + 1}`}
                     >
                       {TYPES_PATIENT.map((t) => (
                         <option key={t} value={t}>
                           {TYPE_PATIENT_LABELS[t] ?? t}
                         </option>
                       ))}
-                    </select>
-                  </td>
-                  <td className="px-2 py-1.5">
-                    <input
-                      className={cellClass}
+                    </Select>
+                  </Champ>
+                  <Champ label="Sexe" htmlFor={`s-${i}`}>
+                    <Select
+                      id={`s-${i}`}
+                      value={l.sexe}
+                      onChange={(e) => maj(i, "sexe", e.target.value)}
+                    >
+                      <option value="">—</option>
+                      <option value="M">Masculin</option>
+                      <option value="F">Féminin</option>
+                    </Select>
+                  </Champ>
+                  <Champ label="Date de naissance" htmlFor={`d-${i}`}>
+                    <Input
+                      id={`d-${i}`}
+                      type="date"
+                      value={l.naissance}
+                      max={new Date().toISOString().slice(0, 10)}
+                      onChange={(e) => maj(i, "naissance", e.target.value)}
+                    />
+                  </Champ>
+                  <Champ label="Téléphone" htmlFor={`tel-${i}`}>
+                    <Input
+                      id={`tel-${i}`}
+                      type="tel"
                       value={l.telephone}
                       onChange={(e) => maj(i, "telephone", e.target.value)}
-                      aria-label={`Téléphone ligne ${i + 1}`}
+                      placeholder="77 123 45 67"
                     />
-                  </td>
-                  <td className="px-2 py-1.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => retirer(i)}
-                      aria-label={`Retirer la ligne ${i + 1}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
+                  </Champ>
+                  <Champ
+                    label="Email"
+                    htmlFor={`e-${i}`}
+                    hint={
+                      l.type === "ETUDIANT" ? "Crée l’accès au portail" : undefined
+                    }
+                  >
+                    <Input
+                      id={`e-${i}`}
+                      type="email"
+                      value={l.email}
+                      onChange={(e) => maj(i, "email", e.target.value)}
+                      placeholder="prenom.nom@ucad.edu.sn"
+                    />
+                  </Champ>
+                  <Champ label="Faculté / service" htmlFor={`f-${i}`}>
+                    <Input
+                      id={`f-${i}`}
+                      value={l.faculte}
+                      onChange={(e) => maj(i, "faculte", e.target.value)}
+                      placeholder="Ex : FST, FMPO…"
+                    />
+                  </Champ>
+                  <Champ label="Groupe sanguin" htmlFor={`g-${i}`}>
+                    <Select
+                      id={`g-${i}`}
+                      value={l.groupe}
+                      onChange={(e) => maj(i, "groupe", e.target.value)}
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 border-t border-border p-4">
-          <Button type="button" variant="outline" size="sm" onClick={ajouter}>
-            <Plus className="h-4 w-4" />
-            Ajouter une ligne
-          </Button>
-          <span className="text-sm text-muted-foreground">
-            {pretes} ligne{pretes > 1 ? "s" : ""} prête{pretes > 1 ? "s" : ""}
-          </span>
-          <Button
-            type="button"
-            variant="accent"
-            size="sm"
-            className="ml-auto"
-            loading={pending}
-            disabled={pretes === 0 || pending}
-            onClick={enregistrer}
-          >
-            {!pending && <Save className="h-4 w-4" />}
-            {pending
-              ? "Enregistrement…"
-              : `Enregistrer ${pretes} dossier${pretes > 1 ? "s" : ""}`}
-          </Button>
-        </div>
-      </Card>
+                      <option value="">—</option>
+                      {GROUPES.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </Select>
+                  </Champ>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* Barre d'action */}
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card/70 p-4 backdrop-blur">
+        <Button type="button" variant="outline" size="sm" onClick={ajouter}>
+          <Plus className="h-4 w-4" />
+          Ajouter un patient
+        </Button>
+        <span className="text-sm text-muted-foreground">
+          {pretes} fiche{pretes > 1 ? "s" : ""} prête{pretes > 1 ? "s" : ""}
+        </span>
+        <Button
+          type="button"
+          variant="accent"
+          size="sm"
+          className="ml-auto"
+          loading={pending}
+          disabled={pretes === 0 || pending}
+          onClick={enregistrer}
+        >
+          {!pending && <Save className="h-4 w-4" />}
+          {pending
+            ? "Enregistrement…"
+            : `Enregistrer ${pretes} dossier${pretes > 1 ? "s" : ""}`}
+        </Button>
+      </div>
 
       {resultat && (
         <Card>
@@ -209,6 +327,12 @@ export function SaisieRapide() {
                   {resultat.crees} dossier{resultat.crees > 1 ? "s" : ""} enregistré
                   {resultat.crees > 1 ? "s" : ""}.
                 </p>
+                {resultat.accesIgnores && resultat.accesIgnores.length > 0 && (
+                  <p className="text-sm text-warning-foreground">
+                    Dossier créé mais accès portail non créé (email déjà utilisé) :{" "}
+                    {resultat.accesIgnores.join(", ")}
+                  </p>
+                )}
                 {resultat.ignores.length > 0 && (
                   <p className="text-sm text-muted-foreground">
                     Déjà existants :{" "}
