@@ -10,6 +10,8 @@ export default async function AppLayout({
 }) {
   const user = await getSessionUser();
   if (!user) redirect("/login");
+  // Première connexion : changement de mot de passe obligatoire.
+  if (user.motDePasseProvisoire) redirect("/changer-mot-de-passe");
   // Les étudiants n'accèdent pas à l'espace personnel.
   if (estEtudiant(user)) redirect("/espace-etudiant");
 

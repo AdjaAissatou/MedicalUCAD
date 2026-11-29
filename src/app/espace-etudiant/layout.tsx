@@ -3,7 +3,6 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/session";
 import { estEtudiant } from "@/lib/authz";
 import { EtudiantShell } from "@/components/etudiant/etudiant-shell";
-import { MotDePasseProvisoire } from "@/components/etudiant/mot-de-passe-provisoire";
 import { PushRegistrar } from "@/components/etudiant/push-registrar";
 
 export default async function EspaceEtudiantLayout({
@@ -15,23 +14,17 @@ export default async function EspaceEtudiantLayout({
   if (!user) redirect("/login");
   // Réservé aux comptes étudiants ; le personnel est renvoyé vers son espace.
   if (!estEtudiant(user)) redirect("/tableau-de-bord");
+  // Première connexion : changement de mot de passe obligatoire.
+  if (user.motDePasseProvisoire) redirect("/changer-mot-de-passe");
 
-  const [notifications, compte] = await Promise.all([
-    prisma.notification.count({ where: { userId: user.id, lu: false } }),
-    prisma.user.findUnique({
-      where: { id: user.id },
-      select: { motDePasseProvisoire: true },
-    }),
-  ]);
+  const notifications = await prisma.notification.count({
+    where: { userId: user.id, lu: false },
+  });
 
   return (
     <EtudiantShell user={user} notifications={notifications}>
       <PushRegistrar />
-      {compte?.motDePasseProvisoire ? (
-        <MotDePasseProvisoire prenom={user.prenom} />
-      ) : (
-        children
-      )}
+      {children}
     </EtudiantShell>
   );
 }

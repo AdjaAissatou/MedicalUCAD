@@ -35,6 +35,7 @@ export type SessionUser = {
   role: string;
   specialite: string | null;
   patientId: string | null; // renseigné pour les comptes ETUDIANT
+  motDePasseProvisoire: boolean; // vrai tant que le 1er changement n'a pas eu lieu
 };
 
 function sign(value: string): string {
@@ -100,6 +101,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
         role: true,
         specialite: true,
         patientId: true,
+        motDePasseProvisoire: true,
         actif: true,
       },
     });

@@ -58,6 +58,8 @@ export async function loginAction(
 
   reinitialiserLimite(cle);
   await createSession(user.id);
+  // Première connexion (mot de passe provisoire) : changement obligatoire.
+  if (user.motDePasseProvisoire) redirect("/changer-mot-de-passe");
   redirect(accueilParRole(user));
 }
 

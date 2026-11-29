@@ -73,6 +73,8 @@ export async function creerUtilisateur(
         specialite: d.specialite || null,
         telephone: d.telephone || null,
         motDePasse: await bcrypt.hash(d.motDePasse, 10),
+        // Changement obligatoire à la première connexion.
+        motDePasseProvisoire: true,
       },
     });
   } catch {
