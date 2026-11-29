@@ -60,9 +60,11 @@ export function AppShell({
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Link
             href={accueilParRole(user)}
-            className="flex shrink-0 items-center gap-2.5"
+            title="Accueil"
+            aria-label="Retour à l'accueil"
+            className="group flex shrink-0 items-center gap-2.5 rounded-lg transition-opacity hover:opacity-90"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ring-border">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ring-border transition-transform group-hover:scale-105">
               <UcadLogoMark className="h-6 w-6" />
             </span>
             <span className="hidden text-base font-bold text-foreground sm:block">

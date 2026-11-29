@@ -63,5 +63,7 @@ export async function loginAction(
 
 export async function logoutAction() {
   await destroySession();
-  redirect("/login");
+  // Retour à l'accueil collectif (page de départ, publique). Un visiteur non
+  // connecté y voit la présentation ; depuis là, « Se connecter » mène au login.
+  redirect("/");
 }
