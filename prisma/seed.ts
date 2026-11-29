@@ -70,8 +70,45 @@ async function main() {
       nom: "Sy",
       prenom: "Fatou",
       role: "MEDECIN",
-      specialite: "Dentiste",
+      specialite: "Odontologie (dentaire)",
       telephone: "+221 77 100 00 03",
+    },
+  });
+
+  // Centre médical UCAD : plusieurs spécialités accessibles aux étudiants.
+  await prisma.user.create({
+    data: {
+      email: "gyneco@ucad.edu.sn",
+      motDePasse,
+      nom: "Diallo",
+      prenom: "Aïda",
+      role: "MEDECIN",
+      specialite: "Gynécologie",
+      telephone: "+221 77 100 00 20",
+    },
+  });
+
+  await prisma.user.create({
+    data: {
+      email: "ophtalmo@ucad.edu.sn",
+      motDePasse,
+      nom: "Fall",
+      prenom: "Cheikh",
+      role: "MEDECIN",
+      specialite: "Ophtalmologie",
+      telephone: "+221 77 100 00 21",
+    },
+  });
+
+  await prisma.user.create({
+    data: {
+      email: "sante-mentale@ucad.edu.sn",
+      motDePasse,
+      nom: "Gueye",
+      prenom: "Mariama",
+      role: "MEDECIN",
+      specialite: "Psychiatrie",
+      telephone: "+221 77 100 00 22",
     },
   });
 

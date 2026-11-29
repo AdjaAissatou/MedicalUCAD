@@ -135,6 +135,7 @@ export const PRIORITE_EXAMEN_LABELS: Record<string, string> = {
 export const SPECIALITES_MEDECIN = [
   "Médecine générale",
   "Médecine du travail",
+  "Odontologie (dentaire)",
   "Cardiologie",
   "Dermatologie",
   "Gynécologie",
