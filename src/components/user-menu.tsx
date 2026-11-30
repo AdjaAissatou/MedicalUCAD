@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { logoutAction } from "@/app/actions/auth";
 import { initiales } from "@/lib/utils";
-import { ROLE_LABELS } from "@/lib/constants";
+import { ROLE_LABELS, CENTRE_LABELS_COURT } from "@/lib/constants";
 import { LogOut, ChevronDown } from "lucide-react";
 import type { SessionUser } from "@/lib/session";
 
@@ -56,6 +56,11 @@ export function UserMenu({ user }: { user: SessionUser }) {
             <p className="text-xs text-muted-foreground truncate">
               {user.email}
             </p>
+            {user.centre && (
+              <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                Centre : {CENTRE_LABELS_COURT[user.centre] ?? user.centre}
+              </p>
+            )}
           </div>
           <form action={logoutAction}>
             <button

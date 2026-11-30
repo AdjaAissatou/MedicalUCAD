@@ -42,6 +42,7 @@ export default async function ModifierUtilisateurPage({
           email: utilisateur.email,
           role: utilisateur.role,
           specialite: utilisateur.specialite,
+          centre: utilisateur.centre,
           telephone: utilisateur.telephone,
         }}
       />

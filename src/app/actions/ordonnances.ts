@@ -85,6 +85,8 @@ export async function creerOrdonnance(
       data: {
         patientId: input.patientId,
         medecinId: user.id,
+        // Dispensation au centre du prescripteur (stock de sa pharmacie).
+        centre: user.centre ?? null,
         consultationId: input.consultationId || null,
         notes: (input.notes ?? "").trim() || null,
         statut: "EN_ATTENTE",
@@ -131,6 +133,10 @@ export async function delivrerOrdonnance(id: string) {
     include: { lignes: { include: { medicament: true } } },
   });
   if (!ordo) throw new Error("Ordonnance introuvable.");
+  // Chaque pharmacie ne délivre que les ordonnances de son centre.
+  if (ordo.centre && user.centre && ordo.centre !== user.centre) {
+    throw new Error("Cette ordonnance relève de la pharmacie d'un autre centre.");
+  }
   if (ordo.statut === "ANNULEE" || ordo.statut === "DELIVREE") return;
 
   const operations = [];

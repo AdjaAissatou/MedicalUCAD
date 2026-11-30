@@ -59,6 +59,7 @@ async function main() {
       prenom: "Ousmane",
       role: "MEDECIN",
       specialite: "Médecine générale",
+      centre: "ESP",
       telephone: "+221 77 100 00 02",
     },
   });
@@ -71,6 +72,7 @@ async function main() {
       prenom: "Fatou",
       role: "MEDECIN",
       specialite: "Odontologie (dentaire)",
+      centre: "CAMPUS_SOCIAL",
       telephone: "+221 77 100 00 03",
     },
   });
@@ -84,6 +86,7 @@ async function main() {
       prenom: "Aïda",
       role: "MEDECIN",
       specialite: "Gynécologie",
+      centre: "CLAUDEL",
       telephone: "+221 77 100 00 20",
     },
   });
@@ -96,6 +99,7 @@ async function main() {
       prenom: "Cheikh",
       role: "MEDECIN",
       specialite: "Ophtalmologie",
+      centre: "ESP",
       telephone: "+221 77 100 00 21",
     },
   });
@@ -108,6 +112,7 @@ async function main() {
       prenom: "Mariama",
       role: "MEDECIN",
       specialite: "Psychiatrie",
+      centre: "CAMPUS_SOCIAL",
       telephone: "+221 77 100 00 22",
     },
   });
@@ -119,7 +124,32 @@ async function main() {
       nom: "Ba",
       prenom: "Moussa",
       role: "PHARMACIEN",
+      centre: "ESP",
       telephone: "+221 77 100 00 04",
+    },
+  });
+
+  // Une pharmacie par centre : un pharmacien pour Campus social et Claudel.
+  await prisma.user.create({
+    data: {
+      email: "pharmacie.social@ucad.edu.sn",
+      motDePasse,
+      nom: "Thiam",
+      prenom: "Aminata",
+      role: "PHARMACIEN",
+      centre: "CAMPUS_SOCIAL",
+      telephone: "+221 77 100 00 23",
+    },
+  });
+  await prisma.user.create({
+    data: {
+      email: "pharmacie.claudel@ucad.edu.sn",
+      motDePasse,
+      nom: "Ndoye",
+      prenom: "Ibrahima",
+      role: "PHARMACIEN",
+      centre: "CLAUDEL",
+      telephone: "+221 77 100 00 24",
     },
   });
 
@@ -141,6 +171,7 @@ async function main() {
       nom: "Diouf",
       prenom: "Khady",
       role: "INFIRMIER",
+      centre: "ESP",
       telephone: "+221 77 100 00 06",
     },
   });
@@ -152,6 +183,7 @@ async function main() {
       nom: "Kane",
       prenom: "Modou",
       role: "LABORANTIN",
+      centre: "ESP",
       telephone: "+221 77 100 00 07",
     },
   });
@@ -163,6 +195,7 @@ async function main() {
       nom: "Mbaye",
       prenom: "Ndeye",
       role: "SECRETAIRE",
+      centre: "ESP",
       telephone: "+221 77 100 00 08",
     },
   });
@@ -509,82 +542,36 @@ async function main() {
     },
   });
 
-  console.log("💊 Création du stock pharmacie…");
-  await prisma.medicament.createMany({
-    data: [
-      {
-        nom: "Paracétamol 500mg",
-        dci: "Paracétamol",
-        forme: "Comprimé",
-        dosage: "500mg",
-        stock: 240,
-        seuilAlerte: 50,
-        prix: 500,
-        datePeremption: new Date("2027-06-30"),
-      },
-      {
-        nom: "Amoxicilline 1g",
-        dci: "Amoxicilline",
-        forme: "Comprimé",
-        dosage: "1g",
-        stock: 8,
-        seuilAlerte: 20,
-        prix: 1500,
-        datePeremption: new Date("2026-12-31"),
-      },
-      {
-        nom: "Salbutamol spray",
-        dci: "Salbutamol",
-        forme: "Aérosol",
-        dosage: "100µg/dose",
-        stock: 0,
-        seuilAlerte: 5,
-        prix: 3000,
-        datePeremption: new Date("2026-09-15"),
-      },
-      {
-        nom: "Amlodipine 5mg",
-        dci: "Amlodipine",
-        forme: "Comprimé",
-        dosage: "5mg",
-        stock: 60,
-        seuilAlerte: 15,
-        prix: 2000,
-        datePeremption: new Date("2027-03-20"),
-      },
-      {
-        nom: "Ibuprofène 400mg",
-        dci: "Ibuprofène",
-        forme: "Comprimé",
-        dosage: "400mg",
-        stock: 12,
-        seuilAlerte: 30,
-        prix: 800,
-        datePeremption: new Date("2027-01-10"),
-      },
-      {
-        nom: "Sérum physiologique",
-        forme: "Solution",
-        dosage: "0,9% — 500ml",
-        stock: 45,
-        seuilAlerte: 10,
-        prix: 1200,
-        datePeremption: new Date("2028-02-28"),
-      },
-    ],
-  });
+  console.log("💊 Création du stock pharmacie (une pharmacie par centre)…");
+  // Catalogue commun, mais chaque centre détient son propre stock.
+  const CENTRES_SEED = ["ESP", "CAMPUS_SOCIAL", "CLAUDEL"];
+  const CATALOGUE = [
+    { nom: "Paracétamol 500mg", dci: "Paracétamol", forme: "Comprimé", dosage: "500mg", stock: 240, seuilAlerte: 50, prix: 500, datePeremption: new Date("2027-06-30") },
+    { nom: "Amoxicilline 1g", dci: "Amoxicilline", forme: "Comprimé", dosage: "1g", stock: 8, seuilAlerte: 20, prix: 1500, datePeremption: new Date("2026-12-31") },
+    { nom: "Salbutamol spray", dci: "Salbutamol", forme: "Aérosol", dosage: "100µg/dose", stock: 0, seuilAlerte: 5, prix: 3000, datePeremption: new Date("2026-09-15") },
+    { nom: "Amlodipine 5mg", dci: "Amlodipine", forme: "Comprimé", dosage: "5mg", stock: 60, seuilAlerte: 15, prix: 2000, datePeremption: new Date("2027-03-20") },
+    { nom: "Ibuprofène 400mg", dci: "Ibuprofène", forme: "Comprimé", dosage: "400mg", stock: 12, seuilAlerte: 30, prix: 800, datePeremption: new Date("2027-01-10") },
+    { nom: "Sérum physiologique", forme: "Solution", dosage: "0,9% — 500ml", stock: 45, seuilAlerte: 10, prix: 1200, datePeremption: new Date("2028-02-28") },
+  ];
+  for (const centre of CENTRES_SEED) {
+    await prisma.medicament.createMany({
+      data: CATALOGUE.map((m) => ({ ...m, centre })),
+    });
+  }
 
   console.log("📝 Création d'une ordonnance de démonstration…");
+  // Ordonnance prescrite à l'ESP (centre du Dr Ndiaye) → stock ESP.
   const paracetamol = await prisma.medicament.findFirst({
-    where: { nom: "Paracétamol 500mg" },
+    where: { nom: "Paracétamol 500mg", centre: "ESP" },
   });
   const amoxicilline = await prisma.medicament.findFirst({
-    where: { nom: "Amoxicilline 1g" },
+    where: { nom: "Amoxicilline 1g", centre: "ESP" },
   });
   await prisma.ordonnance.create({
     data: {
       patientId: patients[0].id,
       medecinId: medecin1.id,
+      centre: "ESP",
       statut: "EN_ATTENTE",
       notes:
         "À prendre pendant les repas. Revenir en cas de fièvre persistante.",

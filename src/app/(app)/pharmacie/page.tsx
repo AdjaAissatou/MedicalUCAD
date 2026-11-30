@@ -11,6 +11,7 @@ import { Reveal } from "@/components/reveal";
 import { AnimatedNumber } from "@/components/animated-number";
 import { StockActions } from "@/components/pharmacie/stock-actions";
 import { formatDate } from "@/lib/utils";
+import { CENTRE_LABELS_COURT } from "@/lib/constants";
 import {
   Pill,
   TriangleAlert,
@@ -23,11 +24,18 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function PharmaciePage() {
-  const [user, medicaments, aDelivrer] = await Promise.all([
-    getSessionUser(),
-    prisma.medicament.findMany({ orderBy: { nom: "asc" } }),
+  const user = await getSessionUser();
+  const centre = user?.centre ?? null;
+  const [medicaments, aDelivrer] = await Promise.all([
+    prisma.medicament.findMany({
+      where: centre ? { centre } : {},
+      orderBy: { nom: "asc" },
+    }),
     prisma.ordonnance.count({
-      where: { statut: { in: ["EN_ATTENTE", "PARTIELLE"] } },
+      where: {
+        statut: { in: ["EN_ATTENTE", "PARTIELLE"] },
+        ...(centre ? { centre } : {}),
+      },
     }),
   ]);
   const peutGerer = gerePharmacie(user);
@@ -60,7 +68,11 @@ export default async function PharmaciePage() {
     <div>
       <PageHeader
         title="Pharmacie"
-        description="Stock de médicaments, seuils d'alerte et dates de péremption."
+        description={
+          centre
+            ? `Centre ${CENTRE_LABELS_COURT[centre] ?? centre} · stock, seuils et péremptions.`
+            : "Stock de médicaments, seuils d'alerte et dates de péremption."
+        }
       >
         {peutGerer && (
           <Link href="/pharmacie/nouveau">

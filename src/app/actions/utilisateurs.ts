@@ -23,6 +23,7 @@ const baseSchema = z.object({
   email: z.string().trim().email("Email invalide.").toLowerCase(),
   role: z.enum(ROLES),
   specialite: z.string().trim().optional(),
+  centre: z.string().trim().optional(),
   telephone: z.string().trim().optional(),
 });
 
@@ -49,6 +50,7 @@ export async function creerUtilisateur(
       email: formData.get("email"),
       role: formData.get("role"),
       specialite: formData.get("specialite") ?? "",
+      centre: formData.get("centre") ?? "",
       telephone: formData.get("telephone") ?? "",
       motDePasse: formData.get("motDePasse"),
     });
@@ -71,6 +73,7 @@ export async function creerUtilisateur(
         email: d.email,
         role: d.role,
         specialite: d.specialite || null,
+        centre: d.centre || null,
         telephone: d.telephone || null,
         motDePasse: await bcrypt.hash(d.motDePasse, 10),
         // Changement obligatoire à la première connexion.
@@ -113,6 +116,7 @@ export async function modifierUtilisateur(
     email: formData.get("email"),
     role: formData.get("role"),
     specialite: formData.get("specialite") ?? "",
+    centre: formData.get("centre") ?? "",
     telephone: formData.get("telephone") ?? "",
     ...(motDePasseSaisi ? { motDePasse: motDePasseSaisi } : {}),
   });
@@ -136,6 +140,7 @@ export async function modifierUtilisateur(
         email: d.email,
         role: d.role,
         specialite: d.specialite || null,
+        centre: d.centre || null,
         telephone: d.telephone || null,
         ...(motDePasseSaisi
           ? { motDePasse: await bcrypt.hash(motDePasseSaisi, 10) }

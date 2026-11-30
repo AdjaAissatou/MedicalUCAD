@@ -7,7 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
-import { ROLES, ROLE_LABELS, SPECIALITES_PAR_ROLE } from "@/lib/constants";
+import {
+  ROLES,
+  ROLE_LABELS,
+  SPECIALITES_PAR_ROLE,
+  CENTRES,
+  CENTRE_LABELS,
+} from "@/lib/constants";
 import { AlertCircle, Save } from "lucide-react";
 import type { UtilisateurFormState } from "@/app/actions/utilisateurs";
 
@@ -22,6 +28,7 @@ export type UtilisateurInitial = {
   email?: string;
   role?: string;
   specialite?: string | null;
+  centre?: string | null;
   telephone?: string | null;
 };
 
@@ -160,6 +167,22 @@ export function UtilisateurForm({
             // Pas de spécialité pour ce rôle : on vide la valeur côté serveur.
             <input type="hidden" name="specialite" value="" />
           )}
+          <div>
+            <Label htmlFor="centre">Centre d’affectation</Label>
+            <Select
+              id="centre"
+              name="centre"
+              defaultValue={initial.centre ?? ""}
+              className="mt-1.5"
+            >
+              <option value="">— Transversal (tous les centres) —</option>
+              {CENTRES.map((c) => (
+                <option key={c} value={c}>
+                  {CENTRE_LABELS[c]}
+                </option>
+              ))}
+            </Select>
+          </div>
           <div>
             <Label htmlFor="telephone">Téléphone</Label>
             <Input

@@ -25,6 +25,26 @@ export const ROLE_LABELS: Record<string, string> = {
 // Non proposé dans le formulaire de création d'utilisateur du personnel.
 export const ROLE_ETUDIANT = "ETUDIANT";
 
+// ─────────────────────────────────────────────────────────────
+// Centres de santé de l'UCAD — une seule base partagée, mais chaque
+// centre a son équipe et sa pharmacie (stock propre).
+// ─────────────────────────────────────────────────────────────
+export const CENTRES = ["ESP", "CAMPUS_SOCIAL", "CLAUDEL"] as const;
+export type Centre = (typeof CENTRES)[number];
+
+export const CENTRE_LABELS: Record<string, string> = {
+  ESP: "ESP — École Supérieure Polytechnique",
+  CAMPUS_SOCIAL: "Campus social",
+  CLAUDEL: "Centre Claudel",
+};
+
+/** Libellé court (badges, en-têtes). */
+export const CENTRE_LABELS_COURT: Record<string, string> = {
+  ESP: "ESP",
+  CAMPUS_SOCIAL: "Campus social",
+  CLAUDEL: "Claudel",
+};
+
 export const TYPES_PATIENT = ["ETUDIANT", "PERSONNEL", "AUTRE"] as const;
 
 export const TYPE_PATIENT_LABELS: Record<string, string> = {

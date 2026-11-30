@@ -62,13 +62,16 @@ export async function creerMedicament(
   _prev: MedicamentFormState,
   formData: FormData
 ): Promise<MedicamentFormState> {
-  await requirePharmacie();
+  const user = await requirePharmacie();
   const parsed = lire(formData);
   if (!parsed.success) {
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
   try {
-    await prisma.medicament.create({ data: donnees(parsed.data) });
+    // Le médicament rejoint le stock de la pharmacie du centre du pharmacien.
+    await prisma.medicament.create({
+      data: { ...donnees(parsed.data), centre: user.centre ?? "ESP" },
+    });
   } catch {
     return { error: "Une erreur est survenue lors de l'enregistrement." };
   }

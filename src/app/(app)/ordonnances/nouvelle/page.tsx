@@ -26,6 +26,7 @@ export default async function NouvelleOrdonnancePage({
       select: { id: true, nom: true, prenom: true },
     }),
     prisma.medicament.findMany({
+      where: user?.centre ? { centre: user.centre } : {},
       orderBy: { nom: "asc" },
       select: { id: true, nom: true, dosage: true, stock: true },
     }),

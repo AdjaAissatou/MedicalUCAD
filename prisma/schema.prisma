@@ -24,6 +24,9 @@ model User {
   prenom       String
   role         String   @default("SECRETAIRE")
   specialite   String? // pour les médecins (ex: Généraliste, Dentiste)
+  // Centre d'affectation : ESP | CAMPUS_SOCIAL | CLAUDEL.
+  // null = transversal (administrateur, direction) voyant tous les centres.
+  centre       String?
   telephone    String?
   actif        Boolean  @default(true)
   // Compte créé avec un mot de passe provisoire : changement forcé à la 1re connexion.
@@ -294,6 +297,8 @@ model Medicament {
   dci           String? // dénomination commune internationale
   forme         String? // comprimé, sirop, injectable...
   dosage        String?
+  // Pharmacie du centre propriétaire du stock : ESP | CAMPUS_SOCIAL | CLAUDEL.
+  centre        String   @default("ESP")
   stock         Int      @default(0)
   seuilAlerte   Int      @default(10)
   prix          Float    @default(0)
@@ -302,6 +307,8 @@ model Medicament {
   updatedAt     DateTime @updatedAt
 
   lignesOrdonnance LigneOrdonnance[]
+
+  @@index([centre])
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -317,6 +324,9 @@ model Ordonnance {
   consultationId String?
   consultation   Consultation? @relation(fields: [consultationId], references: [id])
   statut         String        @default("EN_ATTENTE") // EN_ATTENTE | DELIVREE | PARTIELLE | ANNULEE
+  // Centre de dispensation (= centre du prescripteur) : la pharmacie de ce
+  // centre délivre l'ordonnance et décrémente son propre stock.
+  centre         String?
   notes          String?
   date           DateTime      @default(now())
   delivreLe      DateTime?

@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/reveal";
 import { UtilisateurActions } from "@/components/administration/utilisateur-actions";
 import { initiales } from "@/lib/utils";
-import { ROLE_LABELS } from "@/lib/constants";
+import { ROLE_LABELS, CENTRE_LABELS_COURT } from "@/lib/constants";
 import { UserPlus, ArrowLeft, Search, X } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -49,7 +49,9 @@ export default async function UtilisateursPage({
         const cible = norm(
           `${u.prenom} ${u.nom} ${u.email} ${ROLE_LABELS[u.role] ?? u.role} ${
             u.specialite ?? ""
-          } ${u.telephone ?? ""}`
+          } ${u.centre ? CENTRE_LABELS_COURT[u.centre] ?? u.centre : ""} ${
+            u.telephone ?? ""
+          }`
         );
         return mots.every((m) => cible.includes(m));
       })
@@ -168,6 +170,11 @@ export default async function UtilisateursPage({
                         {u.specialite}
                       </p>
                     )}
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {u.centre
+                        ? CENTRE_LABELS_COURT[u.centre] ?? u.centre
+                        : "Transversal"}
+                    </p>
                   </td>
                   <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
                     {u.telephone ?? "—"}

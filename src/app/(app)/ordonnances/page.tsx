@@ -32,7 +32,11 @@ export default async function OrdonnancesPage() {
   const estPharma = gerePharmacie(user);
 
   const ordonnances = await prisma.ordonnance.findMany({
-    where: estPharma ? {} : { medecinId: user.id },
+    where: estPharma
+      ? user.centre
+        ? { centre: user.centre }
+        : {}
+      : { medecinId: user.id },
     include: {
       patient: { select: { id: true, nom: true, prenom: true, matricule: true } },
       medecin: { select: { nom: true, prenom: true } },

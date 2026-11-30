@@ -34,6 +34,7 @@ export type SessionUser = {
   prenom: string;
   role: string;
   specialite: string | null;
+  centre: string | null; // centre d'affectation (ESP | CAMPUS_SOCIAL | CLAUDEL) ; null = transversal
   patientId: string | null; // renseigné pour les comptes ETUDIANT
   motDePasseProvisoire: boolean; // vrai tant que le 1er changement n'a pas eu lieu
 };
@@ -100,6 +101,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
         prenom: true,
         role: true,
         specialite: true,
+        centre: true,
         patientId: true,
         motDePasseProvisoire: true,
         actif: true,
