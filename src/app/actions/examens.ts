@@ -72,6 +72,15 @@ export async function creerDemandeExamen(
       patientId,
       details: d.type,
     });
+    // Convocation : informer le patient qu'un examen lui a été prescrit.
+    await notifierPatient(patientId, {
+      titre:
+        d.priorite === "URGENTE"
+          ? "Examen urgent prescrit"
+          : "Examen prescrit",
+      message: `${d.type} — présentez-vous au laboratoire (du lundi au samedi, 08h–17h).`,
+      lien: "/espace-etudiant/consultations",
+    });
   } catch {
     return { error: "Une erreur est survenue lors de l'enregistrement." };
   }

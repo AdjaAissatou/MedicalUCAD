@@ -18,6 +18,7 @@ import {
   FlaskConical,
   ScrollText,
   Download,
+  MapPin,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -177,6 +178,12 @@ export default async function MonSuivi() {
                         {STATUT_EXAMEN_LABELS[e.statut] ?? e.statut}
                       </Badge>
                     </div>
+                    {e.statut !== "TERMINE" && !e.resultat && (
+                      <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-primary">
+                        <MapPin className="h-3.5 w-3.5 shrink-0" />
+                        Présentez-vous au laboratoire (du lundi au samedi, 08h–17h).
+                      </p>
+                    )}
                     {e.resultat?.conclusion && (
                       <p className="mt-1 text-sm text-muted-foreground">
                         <span className="font-medium text-foreground">

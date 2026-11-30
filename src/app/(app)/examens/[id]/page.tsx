@@ -6,6 +6,7 @@ import { estLaborantin, estSoignant } from "@/lib/authz";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ResultatForm } from "@/components/examens/resultat-form";
+import { PriseEnCharge } from "@/components/examens/prise-en-charge";
 import { formatDateHeure } from "@/lib/utils";
 import {
   STATUT_EXAMEN_LABELS,
@@ -80,6 +81,24 @@ export default async function DemandeExamenPage({
           </div>
         </CardContent>
       </Card>
+
+      {!e.resultat && peutSaisir && e.statut === "DEMANDE" && (
+        <Card className="mb-6">
+          <CardContent className="p-5">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">
+                En attente du patient.
+              </span>{" "}
+              {e.patient.prenom} a été informé(e) de se présenter au
+              laboratoire. Marquez la prise en charge à son arrivée, puis
+              saisissez le résultat.
+            </p>
+            <div className="mt-3">
+              <PriseEnCharge demandeId={e.id} />
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {e.resultat ? (
         <Card>
