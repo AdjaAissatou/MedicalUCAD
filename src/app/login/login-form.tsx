@@ -110,6 +110,20 @@ export function LoginForm() {
           {!pending && <LogIn className="h-4 w-4" />}
           {pending ? "Connexion…" : "Se connecter"}
         </Button>
+
+        <details className="text-center text-xs text-muted-foreground">
+          <summary className="cursor-pointer list-none hover:text-foreground">
+            Mot de passe oublié ?
+          </summary>
+          <p className="mt-2 rounded-lg border border-border bg-muted/40 p-2.5 text-left">
+            <span className="font-medium text-foreground">Étudiant :</span>{" "}
+            rapprochez-vous du secrétariat du centre médical, qui réinitialisera
+            votre accès. Vous choisirez un nouveau mot de passe à la connexion
+            suivante.{" "}
+            <span className="font-medium text-foreground">Personnel :</span>{" "}
+            contactez l’administrateur.
+          </p>
+        </details>
       </form>
 
       {/* Accès de démonstration — remplissage en un clic */}

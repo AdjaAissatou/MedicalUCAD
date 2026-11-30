@@ -4,6 +4,7 @@ import { useActionState, useTransition, useState } from "react";
 import {
   creerAccesEtudiant,
   reinitialiserMotDePasseEtudiant,
+  reinitialiserAuProvisoire,
   basculerAccesEtudiant,
   revoquerAccesEtudiant,
   type AccesEtudiantState,
@@ -179,7 +180,8 @@ function CompteExistant({
       {resetState.ok && (
         <div className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 p-2.5 text-xs text-green-800">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
-          Mot de passe réinitialisé.
+          Mot de passe réinitialisé. L’étudiant devra en choisir un nouveau à
+          sa prochaine connexion.
         </div>
       )}
 
@@ -224,10 +226,27 @@ function CompteExistant({
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => setShowReset(true)}
+            disabled={pending}
+            onClick={() => {
+              if (
+                confirm(
+                  "Mot de passe oublié : le remettre à « passer123 » ? L’étudiant devra en choisir un nouveau à sa prochaine connexion."
+                )
+              ) {
+                startTransition(() => reinitialiserAuProvisoire(patientId));
+              }
+            }}
           >
             <KeyRound className="h-4 w-4" />
-            Réinitialiser le mot de passe
+            Mot de passe oublié (passer123)
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setShowReset(true)}
+          >
+            Définir un mot de passe
           </Button>
           <Button
             type="button"

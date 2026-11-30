@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/session";
 import { enregistrePatients } from "@/lib/authz";
+import { MOT_DE_PASSE_PROVISOIRE } from "@/lib/comptes";
 
 async function requireGestionDossiers() {
   const user = await getSessionUser();
@@ -69,6 +70,8 @@ export async function creerAccesEtudiant(
       prenom: patient.prenom,
       role: "ETUDIANT",
       patientId: patient.id,
+      // Changement obligatoire à la première connexion.
+      motDePasseProvisoire: true,
     },
   });
 
@@ -101,11 +104,39 @@ export async function reinitialiserMotDePasseEtudiant(
 
   await prisma.user.update({
     where: { id: patient.compte.id },
-    data: { motDePasse: await bcrypt.hash(motDePasse, 10), actif: true },
+    data: {
+      motDePasse: await bcrypt.hash(motDePasse, 10),
+      actif: true,
+      // L'étudiant devra choisir son propre mot de passe à la connexion.
+      motDePasseProvisoire: true,
+    },
   });
 
   revalidatePath(`/patients/${patientId}`);
   return { ok: true };
+}
+
+/**
+ * Réinitialise en un clic au mot de passe provisoire (« passer123 »).
+ * Pratique en cas d'oubli : l'étudiant se reconnecte avec ce mot de passe
+ * puis doit en définir un nouveau.
+ */
+export async function reinitialiserAuProvisoire(patientId: string) {
+  await requireGestionDossiers();
+  const patient = await prisma.patient.findUnique({
+    where: { id: patientId },
+    include: { compte: true },
+  });
+  if (!patient?.compte) throw new Error("Aucun accès étudiant à réinitialiser.");
+  await prisma.user.update({
+    where: { id: patient.compte.id },
+    data: {
+      motDePasse: await bcrypt.hash(MOT_DE_PASSE_PROVISOIRE, 10),
+      motDePasseProvisoire: true,
+      actif: true,
+    },
+  });
+  revalidatePath(`/patients/${patientId}`);
 }
 
 /** Active/désactive l'accès étudiant. */
