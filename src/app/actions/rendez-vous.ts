@@ -8,7 +8,11 @@ import { getSessionUser } from "@/lib/session";
 import { STATUTS_RDV, TRANSITIONS_RDV } from "@/lib/constants";
 import { gereDossiers } from "@/lib/authz";
 import { estPraticienValide } from "@/lib/validation";
-import { verifierDisponibilite, messageIndispo } from "@/lib/rdv";
+import {
+  verifierDisponibilite,
+  messageIndispo,
+  creneauxDisponibles,
+} from "@/lib/rdv";
 
 const rdvSchema = z.object({
   patientId: z.string().min(1, "Veuillez sélectionner un patient."),
@@ -24,6 +28,18 @@ export type RdvFormState = {
   error?: string;
   fieldErrors?: Record<string, string[]>;
 };
+
+/** Créneaux libres d'un médecin pour une date + durée (sélecteur de RDV). */
+export async function creneauxMedecin(
+  medecinId: string,
+  date: string,
+  duree = 30
+): Promise<string[]> {
+  const user = await getSessionUser();
+  if (!user || !gereDossiers(user)) return [];
+  if (!medecinId || !date) return [];
+  return creneauxDisponibles(medecinId, date, duree);
+}
 
 export async function creerRendezVous(
   _prev: RdvFormState,

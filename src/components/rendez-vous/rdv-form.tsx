@@ -1,17 +1,21 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import Link from "next/link";
-import { creerRendezVous, type RdvFormState } from "@/app/actions/rendez-vous";
+import {
+  creerRendezVous,
+  creneauxMedecin,
+  type RdvFormState,
+} from "@/app/actions/rendez-vous";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
+import { CreneauxPicker } from "@/components/rendez-vous/creneaux-picker";
 import {
   AlertCircle,
-  AlertTriangle,
   CalendarPlus,
   CalendarClock,
   UserRound,
@@ -117,13 +121,27 @@ export function RdvForm({
 
   const aujourdhui = new Date().toISOString().slice(0, 10);
 
-  // État local — uniquement pour le récapitulatif en direct & les garde-fous.
+  // État local — récapitulatif en direct + chargement des créneaux.
   const [patientId, setPatientId] = useState(patientPreselect ?? "");
   const [medecinId, setMedecinId] = useState("");
   const [date, setDate] = useState(aujourdhui);
-  const [heure, setHeure] = useState("09:00");
+  const [heure, setHeure] = useState("");
   const [duree, setDuree] = useState("30");
   const [motif, setMotif] = useState("");
+  const [creneaux, setCreneaux] = useState<string[]>([]);
+  const [chargement, startCharger] = useTransition();
+
+  function charger(medId: string, dateVal: string, dureeVal: string) {
+    setHeure("");
+    if (!medId || !dateVal) {
+      setCreneaux([]);
+      return;
+    }
+    startCharger(async () => {
+      const c = await creneauxMedecin(medId, dateVal, Number(dureeVal) || 30);
+      setCreneaux(c);
+    });
+  }
 
   const patient = patients.find((p) => p.id === patientId);
   const medecin = medecins.find((m) => m.id === medecinId);
@@ -139,21 +157,14 @@ export function RdvForm({
       })
     : null;
 
-  const minutesJour = (() => {
-    const [h, m] = heure.split(":").map(Number);
-    return Number.isNaN(h) ? null : h * 60 + (m || 0);
-  })();
-  const horsHoraires =
-    minutesJour !== null && (minutesJour < 8 * 60 || minutesJour > 17 * 60);
-
   const heureFin = heure ? addMinutes(heure, Number(duree) || 30) : "";
   const creneau = heure ? `${heure} – ${heureFin}` : null;
 
   const complet = Boolean(patientId && medecinId && date && heure);
-  const bloque = estDimanche || horsHoraires;
 
   return (
     <form action={formAction}>
+      <input type="hidden" name="heure" value={heure} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_310px] lg:items-start">
         {/* ── Colonne formulaire ───────────────────────────── */}
         <div className="space-y-5">
@@ -211,7 +222,10 @@ export function RdvForm({
                     id="medecinId"
                     name="medecinId"
                     value={medecinId}
-                    onChange={(e) => setMedecinId(e.target.value)}
+                    onChange={(e) => {
+                      setMedecinId(e.target.value);
+                      charger(e.target.value, date, duree);
+                    }}
                     className="mt-1.5"
                     required
                     {...errorProps("medecinId", fe.medecinId)}
@@ -241,8 +255,8 @@ export function RdvForm({
                 title="Créneau"
                 desc="Service ouvert du lundi au samedi, 08h–17h."
               />
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div className="sm:col-span-1">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
                   <Label htmlFor="date" required>
                     Date
                   </Label>
@@ -252,7 +266,10 @@ export function RdvForm({
                     type="date"
                     min={aujourdhui}
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
+                    onChange={(e) => {
+                      setDate(e.target.value);
+                      charger(medecinId, e.target.value, duree);
+                    }}
                     className="mt-1.5"
                     required
                     {...errorProps("date", fe.date)}
@@ -260,28 +277,15 @@ export function RdvForm({
                   <FieldError id="date-error" errors={fe.date} />
                 </div>
                 <div>
-                  <Label htmlFor="heure" required>
-                    Heure
-                  </Label>
-                  <Input
-                    id="heure"
-                    name="heure"
-                    type="time"
-                    value={heure}
-                    onChange={(e) => setHeure(e.target.value)}
-                    className="mt-1.5"
-                    required
-                    {...errorProps("heure", fe.heure)}
-                  />
-                  <FieldError id="heure-error" errors={fe.heure} />
-                </div>
-                <div>
                   <Label htmlFor="duree">Durée</Label>
                   <Select
                     id="duree"
                     name="duree"
                     value={duree}
-                    onChange={(e) => setDuree(e.target.value)}
+                    onChange={(e) => {
+                      setDuree(e.target.value);
+                      charger(medecinId, date, e.target.value);
+                    }}
                     className="mt-1.5"
                   >
                     {[15, 20, 30, 45, 60].map((d) => (
@@ -293,20 +297,17 @@ export function RdvForm({
                 </div>
               </div>
 
-              {/* Garde-fous en direct (le serveur revalide de toute façon). */}
-              {estDimanche && (
-                <p className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs font-medium text-warning-foreground">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />
-                  Le service médical est fermé le dimanche. Choisissez un autre
-                  jour.
-                </p>
-              )}
-              {!estDimanche && horsHoraires && (
-                <p className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs font-medium text-warning-foreground">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />
-                  Les consultations ont lieu entre 08h00 et 17h00.
-                </p>
-              )}
+              <div>
+                <CreneauxPicker
+                  medecinChoisi={!!medecinId}
+                  chargement={chargement}
+                  estDimanche={estDimanche}
+                  creneaux={creneaux}
+                  heure={heure}
+                  onPick={setHeure}
+                />
+                <FieldError id="heure-error" errors={fe.heure} />
+              </div>
             </CardContent>
           </Card>
 
@@ -382,7 +383,7 @@ export function RdvForm({
                 <RecapRow label="Motif" value={motif} icon={ClipboardList} />
               </div>
 
-              {complet && !bloque && (
+              {complet && (
                 <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-success/10 px-3 py-2 text-xs font-medium text-success">
                   <CheckCircle2 className="h-4 w-4" />
                   Prêt à être planifié
@@ -400,6 +401,7 @@ export function RdvForm({
               type="submit"
               variant="accent"
               loading={pending}
+              disabled={pending || !heure}
               className="lg:w-full"
             >
               {!pending && <CalendarPlus className="h-4 w-4" />}

@@ -13,15 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import {
-  AlertCircle,
-  CalendarCheck,
-  Clock,
-  Loader2,
-  Info,
-  CalendarX,
-} from "lucide-react";
+import { CreneauxPicker } from "@/components/rendez-vous/creneaux-picker";
+import { AlertCircle, CalendarCheck } from "lucide-react";
 
 type Medecin = { id: string; label: string; sous?: string };
 
@@ -135,65 +128,14 @@ export function ReservationForm({ medecins }: { medecins: Medecin[] }) {
 
           {/* Sélecteur de créneaux */}
           <div>
-            <Label>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-primary" />
-                Créneaux disponibles
-                <span className="text-destructive">*</span>
-              </span>
-            </Label>
-
-            <div className="mt-2">
-              {!medecinId ? (
-                <p className="flex items-center gap-2 rounded-lg border border-dashed border-border p-3 text-sm text-muted-foreground">
-                  <Info className="h-4 w-4 shrink-0" />
-                  Choisissez d’abord un médecin pour voir ses créneaux.
-                </p>
-              ) : chargement ? (
-                <p className="flex items-center gap-2 rounded-lg border border-border p-3 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
-                  Recherche des créneaux…
-                </p>
-              ) : estDimanche ? (
-                <p className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm font-medium text-warning-foreground">
-                  <CalendarX className="h-4 w-4 shrink-0 text-warning" />
-                  Le service médical est fermé le dimanche. Choisissez un autre
-                  jour.
-                </p>
-              ) : creneaux.length === 0 ? (
-                <p className="flex items-center gap-2 rounded-lg border border-border p-3 text-sm text-muted-foreground">
-                  <CalendarX className="h-4 w-4 shrink-0" />
-                  Aucun créneau disponible ce jour. Essayez une autre date.
-                </p>
-              ) : (
-                <div
-                  role="radiogroup"
-                  aria-label="Créneaux disponibles"
-                  className="grid grid-cols-3 gap-2 sm:grid-cols-4"
-                >
-                  {creneaux.map((c) => {
-                    const actif = heure === c;
-                    return (
-                      <button
-                        key={c}
-                        type="button"
-                        role="radio"
-                        aria-checked={actif}
-                        onClick={() => setHeure(c)}
-                        className={cn(
-                          "rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
-                          actif
-                            ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                            : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5"
-                        )}
-                      >
-                        {c}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <CreneauxPicker
+              medecinChoisi={!!medecinId}
+              chargement={chargement}
+              estDimanche={estDimanche}
+              creneaux={creneaux}
+              heure={heure}
+              onPick={setHeure}
+            />
             <FieldError id="heure-error" errors={fe.heure} />
           </div>
 
